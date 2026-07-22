@@ -53,3 +53,47 @@ JWT 서명용 RSA 키는 최초 실행 시 `src/main/resources/keys/`에 자동 
 ## 부하테스트
 
 k6 스크립트와 실행 방법은 [k6/README.md](./k6/README.md)를 참고해 주세요.
+
+## 성능 테스트 결과 — 티켓 오픈 breakpoint 테스트
+
+로그인 → 대기열 등록 → 폴링 → 좌석 선점 → 결제 확정까지 이어지는 전체 플로우를 대상으로,
+VU(가상유저)를 0 → 100 → 300 → 3,000까지 약 10분에 걸쳐 점진적으로 늘리며 시스템이 실제로
+무너지는 지점을 찾는 breakpoint 테스트입니다.
+
+테스트 도중 **HikariCP 커넥션 풀 고갈** 문제를 발견해 원인(`RegistrationService`의 불필요한
+`@Transactional`)을 제거했고, 수정 전/후로 같은 조건에서 재측정한 결과입니다.
+
+### HikariCP 커넥션 풀 — 수정 전/후
+
+| 지표 | 수정 전 | 수정 후 |
+|---|---|---|
+| pending(대기 커넥션) 최대값 | 188 | **0** |
+| pending 지속 시간 | 약 5분간 175건 유지 | 테스트 전체 631초 동안 단 한 번도 0을 벗어나지 않음 |
+| active 커넥션 평균 (풀 10개 중) | 5.85 | 0.64 |
+
+### 응답시간 (http_req_duration, p95 기준)
+
+| 엔드포인트 | 수정 전 | 수정 후 |
+|---|---|---|
+| registerQueue (대기열 등록) | 2,175ms | 516ms |
+| pollStatus (순번 조회) | 4,138ms | 729ms |
+| checkActive (입장 가능 여부) | 2,989ms | 691ms |
+| claimSeat (좌석 선점) | 2,108ms | 427ms |
+| confirmPayment (결제 확정) | 3,606ms | 2,400ms |
+
+### 처리량 / 대기열 전환
+
+| 지표 | 수정 전 | 수정 후 |
+|---|---|---|
+| 총 요청 수 | 426,544건 | **602,776건 (+41%)** |
+| 평균 req/s | 677 | 955 |
+| 피크 req/s | 1,291 | 1,844 |
+| registerQueue 실패(400) | 3건 | 0건 |
+| 대기열 → 입장 전환(flow_promoted) | 1,902건 (이론상 최대 2,100 대비 90.6%) | 2,042건 (97.2%) |
+| 사후 threshold (`flow_promoted>=1,995`) | FAIL | **PASS** |
+
+전체 631초 동안 **HTTP 요청 실패율 0%, 결제/좌석선점 성공률 100%** 를 유지하며 VU 3,000까지
+정상 처리했습니다. (원본 raw 결과: [`k6/results/`](./k6/results) — 대용량이라 git에는 포함하지
+않았습니다.)
+
+![Grafana 대시보드 — VU 램프업 구간 JVM/HikariCP/MariaDB/Redis 지표](./docs/images/grafana-breakpoint-dashboard.png)
