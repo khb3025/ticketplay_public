@@ -1,0 +1,324 @@
+/* 메인 페이지 전용 스타일 */
+
+/* Hero Banner */
+.hero-banner {
+    background: linear-gradient(135deg, #ff4757 0%, #ff6b81 100%);
+    padding: 120px 30px;
+    text-align: center;
+    color: white;
+    margin-bottom: 60px;
+}
+
+.hero-content {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.hero-title {
+    font-size: 56px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    text-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.hero-subtitle {
+    font-size: 24px;
+    margin-bottom: 40px;
+    opacity: 0.95;
+}
+
+.hero-search {
+    display: flex;
+    max-width: 600px;
+    margin: 30px auto 0;
+    gap: 10px;
+}
+
+.hero-search-input {
+    flex: 1;
+    padding: 18px 25px;
+    border: none;
+    border-radius: 50px;
+    font-size: 16px;
+    outline: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.hero-search-btn {
+    padding: 18px 40px;
+    background: white;
+    color: #ff4757;
+    border: none;
+    border-radius: 50px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.hero-search-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+/* Section */
+.section {
+    margin-bottom: 80px;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.section-title {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.more-btn {
+    color: #ff4757;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 16px;
+    transition: all 0.3s;
+}
+
+.more-btn:hover {
+    color: #e63946;
+    transform: translateX(5px);
+}
+
+/* Grid */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 30px;
+}
+
+/* Card */
+.card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s;
+    cursor: pointer;
+}
+
+.card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+}
+
+.card-image {
+    width: 100%;
+    height: 380px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: bold;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+
+/* 콘서트 이미지 */
+.concert1 { background: linear-gradient(135deg, #E11D48 0%, #F43F5E 100%); }
+.concert2 { background: linear-gradient(135deg, #7C3AED 0%, #A78BFA 100%); }
+.concert3 { background: linear-gradient(135deg, #DC2626 0%, #F87171 100%); }
+.concert4 { background: linear-gradient(135deg, #9333EA 0%, #C084FC 100%); }
+
+.concert5 { background: linear-gradient(135deg, #1D4ED8 0%, #60A5FA 100%); }
+.concert6 { background: linear-gradient(135deg, #065F46 0%, #34D399 100%); }
+.concert7 { background: linear-gradient(135deg, #92400E 0%, #F59E0B 100%); }
+.concert8 { background: linear-gradient(135deg, #2DD4BF 0%, #2DD4BF 100%); }
+
+.concert9 { background: linear-gradient(135deg, #500724 0%, #FB7185 100%); }
+.concert10 { background: linear-gradient(135deg, #312E81 0%, #818CF8 100%); }
+.concert11 { background: linear-gradient(135deg, #78350F 0%, #FBBF24 100%); }
+.concert12 { background: linear-gradient(135deg, #1E3A5F 0%, #5B9BD5 100%); }
+
+
+/* 뮤지컬 이미지 */
+.musical1 { background: linear-gradient(135deg, #E11D48 0%, #F43F5E 100%); }
+.musical2 { background: linear-gradient(135deg, #7C3AED 0%, #A78BFA 100%); }
+.musical3 { background: linear-gradient(135deg, #DC2626 0%, #F87171 100%); }
+.musical4 { background: linear-gradient(135deg, #9333EA 0%, #C084FC 100%); }
+
+.musical5 { background: linear-gradient(135deg, #1D4ED8 0%, #60A5FA 100%); }
+.musical6 { background: linear-gradient(135deg, #065F46 0%, #34D399 100%); }
+.musical7 { background: linear-gradient(135deg, #92400E 0%, #F59E0B 100%); }
+.musical8 { background: linear-gradient(135deg, #2DD4BF 0%, #2DD4BF 100%); }
+
+.musical9 { background: linear-gradient(135deg, #500724 0%, #FB7185 100%); }
+.musical10 { background: linear-gradient(135deg, #312E81 0%, #818CF8 100%); }
+.musical11 { background: linear-gradient(135deg, #78350F 0%, #FBBF24 100%); }
+.musical12 { background: linear-gradient(135deg, #1E3A5F 0%, #5B9BD5 100%); }
+
+
+/* 연극 이미지 */
+.play1 { background: linear-gradient(135deg, #E11D48 0%, #F43F5E 100%); }
+.play2 { background: linear-gradient(135deg, #7C3AED 0%, #A78BFA 100%); }
+.play3 { background: linear-gradient(135deg, #DC2626 0%, #F87171 100%); }
+.play4 { background: linear-gradient(135deg, #9333EA 0%, #C084FC 100%); }
+
+.play5 { background: linear-gradient(135deg, #1D4ED8 0%, #60A5FA 100%); }
+.play6 { background: linear-gradient(135deg, #065F46 0%, #34D399 100%); }
+.play7 { background: linear-gradient(135deg, #92400E 0%, #F59E0B 100%); }
+.play8 { background: linear-gradient(135deg, #2DD4BF 0%, #2DD4BF 100%); }
+
+.play9 { background: linear-gradient(135deg, #500724 0%, #FB7185 100%); }
+.play10 { background: linear-gradient(135deg, #312E81 0%, #818CF8 100%); }
+.play11 { background: linear-gradient(135deg, #78350F 0%, #FBBF24 100%); }
+.play12 { background: linear-gradient(135deg, #1E3A5F 0%, #5B9BD5 100%); }
+
+
+/* 전시 이미지 */
+.exhibition1 { background: linear-gradient(135deg, #E11D48 0%, #F43F5E 100%); }
+.exhibition2 { background: linear-gradient(135deg, #7C3AED 0%, #A78BFA 100%); }
+.exhibition3 { background: linear-gradient(135deg, #DC2626 0%, #F87171 100%); }
+.exhibition4 { background: linear-gradient(135deg, #9333EA 0%, #C084FC 100%); }
+
+.exhibition5 { background: linear-gradient(135deg, #1D4ED8 0%, #60A5FA 100%); }
+.exhibition6 { background: linear-gradient(135deg, #065F46 0%, #34D399 100%); }
+.exhibition7 { background: linear-gradient(135deg, #92400E 0%, #F59E0B 100%); }
+.exhibition8 { background: linear-gradient(135deg, #2DD4BF 0%, #2DD4BF 100%); }
+
+.exhibition9 { background: linear-gradient(135deg, #500724 0%, #FB7185 100%); }
+.exhibition10 { background: linear-gradient(135deg, #312E81 0%, #818CF8 100%); }
+.exhibition11 { background: linear-gradient(135deg, #78350F 0%, #FBBF24 100%); }
+.exhibition12 { background: linear-gradient(135deg, #1E3A5F 0%, #5B9BD5 100%); }
+
+.card-body {
+    padding: 25px;
+}
+
+.card-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.card-badge.concert {
+    background: #fff5f6;
+    color: #ff4757;
+}
+
+.card-badge.musical {
+    background: #ede9fe;
+    color: #7c3aed;
+}
+
+.card-badge.play {
+    background: #ecfdf5;
+    color: #059669;
+}
+
+.card-badge.exhibition {
+    background: #fef3c7;
+    color: #ca8a04;
+}
+
+.card-rating {
+    float: right;
+    color: #ffd700;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.card-title {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 15px;
+    line-height: 1.4;
+    clear: both;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.card-info {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 8px;
+}
+
+.card-price {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #f0f0f0;
+}
+
+.price {
+    font-size: 22px;
+    font-weight: bold;
+    color: #ff4757;
+}
+
+.btn-sm {
+    padding: 8px 18px;
+    font-size: 14px;
+}
+
+/* 반응형 */
+@media (max-width: 768px) {
+    .hero-banner {
+        padding: 80px 20px;
+    }
+
+    .hero-title {
+        font-size: 36px;
+    }
+
+    .hero-subtitle {
+        font-size: 18px;
+    }
+
+    .hero-search {
+        flex-direction: column;
+    }
+
+    .hero-search-btn {
+        width: 100%;
+    }
+
+    .section-title {
+        font-size: 24px;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    nav {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .header-container {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .search-box {
+        width: 100%;
+    }
+
+    .search-box input {
+        width: 100%;
+    }
+}

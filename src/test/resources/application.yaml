@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: project
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        show_sql: false
+        format_sql: true
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 0
+    locations: classpath:db/testdata
+    clean-disabled: false # test clean
+    validate-on-migrate: false # 마이그레이션 전 검증
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 3000ms
+
+logging:
+  level:
+    root: INFO
+    portfolio.ticketplay: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+    sun.rmi: WARN
+    javax.management.remote.rmi: WARN

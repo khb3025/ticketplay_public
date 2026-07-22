@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>대기열 - TicketPlay</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/waiting.css}">
+
+    <script th:src="@{/webjars/jquery/3.7.1/jquery.min.js}"></script>
+    <script th:src="@{/js/waiting.js}"></script>
+</head>
+<body>
+    <!-- 헤더 (간소화) -->
+    <header>
+        <div class="header-container">
+            <div class="logo">TICKETPLAY</div>
+            <div style="color: #999; font-size: 14px;">대기열 진행 중...</div>
+        </div>
+    </header>
+
+    <!-- 대기열 메인 -->
+    <div class="waiting-wrapper">
+        <div class="waiting-container">
+            <!-- 로딩 아이콘 -->
+            <div class="waiting-spinner"></div>
+
+            <!-- 타이틀 -->
+            <h1 class="waiting-title">잠시만 기다려주세요</h1>
+            <p class="waiting-subtitle">대규모 트래픽으로 인해 순차적으로 입장하고 있습니다</p>
+
+            <!-- 대기 번호 -->
+            <div class="queue-info">
+                <div class="queue-position-wrapper">
+                    <div class="queue-label">내 앞 대기 인원</div>
+                    <div class="queue-position" id="queuePosition"></div>
+                    <div class="queue-unit">명</div>
+                </div>
+
+                <div class="queue-stats">
+                    <div class="stat-item">
+                        <div class="stat-label">예상 대기시간</div>
+                        <div class="stat-value" id="waitingTime"></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">현재 접속자</div>
+                        <div class="stat-value" id="currentUsers">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 진행 바 -->
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text">
+                    <span id="progressPercent">0</span>% 완료
+                </div>
+            </div>
+
+            <!-- 실시간 업데이트 로그 -->
+            <div class="update-log">
+                <div class="log-title">🔄 실시간 업데이트</div>
+                <div class="log-list" id="logList">
+                    <div class="log-item">대기열에 진입했습니다</div>
+                </div>
+            </div>
+
+            <!-- 안내 사항 -->
+            <div class="waiting-notice">
+                <h3>⚠️ 주의사항</h3>
+                <ul>
+                    <li>뒤로가기를 누르시면 대기열에서 이탈됩니다</li>
+                    <li>대기 중에는 다른 탭으로 이동하셔도 괜찮습니다</li>
+                    <li>예상 대기시간은 실제와 다를 수 있습니다</li>
+                    <li>순서가 되면 자동으로 좌석 선택 페이지로 이동합니다</li>
+                    <li>대기열 이탈 시 처음부터 다시 대기해야 합니다</li>
+                </ul>
+            </div>
+
+            <!-- 공연 정보 (하단) -->
+            <div class="performance-info">
+                <div class="info-item">
+                    <span class="info-icon">🎵</span>
+                    <div>
+                        <div class="info-title">미스터트롯3 전국투어</div>
+                        <div class="info-detail">올림픽공원 체조경기장</div>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-icon">📅</span>
+                    <div>
+                        <div class="info-title">2026.02.15 (토)</div>
+                        <div class="info-detail">오후 7시 00분</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 하단 푸터 정보 -->
+        <div class="waiting-footer">
+            <p>TicketPlay는 공정한 예매를 위해 대기열 시스템을 운영하고 있습니다</p>
+            <p style="font-size: 12px; color: #999; margin-top: 8px;">
+                문의: 1544-1555 | 운영시간: 평일 09:00 - 18:00
+            </p>
+        </div>
+    </div>
+
+
+    <script th:inline="javascript">
+
+        const workId    = /*[[${workId}]]*/ undefined;
+        const scheduleId = /*[[${scheduleId}]]*/ undefined;
+
+        if (!workId || !scheduleId) {
+            alert("잘못된 접근입니다.");
+            location.href = "/";
+        }
+
+        // ── 상태 변수 ────────────────────────────────────────────────────
+        let pollInterval = null;
+        let canLeave     = false; // 정상 이동 시 true → beforeunload 경고 생략
+
+        // ── waiting.js 클래스 인스턴스 ───────────────────────────────────
+        const logger = new QueueLogger(5);
+        let uiUpdater;
+
+        // ── DOM 준비 후 초기화 ───────────────────────────────────────────
+        $(document).ready(function () {
+            uiUpdater = new QueueUIUpdater({
+                queuePosition : document.getElementById('queuePosition'),
+                waitingTime   : document.getElementById('waitingTime'),
+                currentUsers  : document.getElementById('currentUsers'),
+                progressFill  : document.getElementById('progressFill'),
+                progressPercent: document.getElementById('progressPercent'),
+                logList       : document.getElementById('logList'),
+                waitingTitle  : document.querySelector('.waiting-title'),
+                waitingSubtitle: document.querySelector('.waiting-subtitle')
+            });
+
+            reservationRequest();
+        });
+
+        // ── 대기열 등록 (최초 1회) ───────────────────────────────────────
+        function reservationRequest() {
+            $.ajax({
+
+                url  : '/api/reservation/' + workId + '/' + scheduleId,
+                type : 'POST',
+                success: function (resp) {
+                    const data = resp.data;
+                    uiUpdater.update(data);
+                    addLog('대기열에 등록되었습니다');
+                    addLog('순차적으로 입장 진행 중...');
+                    startPolling(); // 스케줄러가 승격시켜줄 때까지 폴링
+                },
+                error: function (xhr) {
+                    if (xhr.status === 401) {
+                        alert('로그인이 필요합니다.');
+                        location.href = '/user/login.do';
+                    }
+                }
+            });
+        }
+
+        // ── 3초마다 순번 + active 여부 폴링 ─────────────────────────────
+        function startPolling() {
+            pollInterval = setInterval(function () {
+                // 순번 조회
+                $.ajax({
+                    url  : '/api/reservation/' + workId + '/' + scheduleId + '/status',
+                    type : 'GET',
+                    success: function (resp) {
+                        const data      = resp.data;
+                        const prevEl    = document.getElementById('queuePosition');
+                        const prevAhead = parseInt(prevEl.textContent.replace(/,/g, '')) || 0;
+
+                        uiUpdater.update(data);
+
+                        if (data.ahead < prevAhead) {
+                            addLog(formatNumber(prevAhead - data.ahead) + '명 앞으로 이동했습니다');
+                        }
+                    }
+                });
+
+                // 스케줄러가 active로 승격시켜줬는지 확인
+                $.ajax({
+                    url  : '/api/reservation/' + workId + '/' + scheduleId + '/active',
+                    type : 'GET',
+                    success: function (resp) {
+                        if (resp.data === true) {
+                            clearInterval(pollInterval);
+                            pollInterval = null;
+                            addLog('✅ 입장 가능합니다!');
+                            uiUpdater.showComplete();
+                            setTimeout(() => proceedToSeat(), 2000);
+                        }
+                    }
+                });
+            }, 3000);
+        }
+
+        function addLog(message) {
+            logger.addLog(message);
+            uiUpdater.updateLogs(logger.getLogs());
+        }
+
+        // ── 좌석 선택 페이지로 이동 ────────────────────────────────────────
+        function proceedToSeat() {
+            canLeave = true;
+            location.href = '/work/seat.do?workId=' + workId + '&scheduleId=' + scheduleId;
+        }
+
+        // ── 유틸 ─────────────────────────────────────────────────────────
+        function formatNumber(num) {
+            return Number(num).toLocaleString();
+        }
+
+        // ── 페이지 이탈 경고 ─────────────────────────────────────────────
+        window.addEventListener('beforeunload', function (e) {
+            if (!canLeave) {
+                e.preventDefault();
+                e.returnValue = '페이지를 떠나시면 대기열에서 이탈됩니다. 계속하시겠습니까?';
+            }
+        });
+
+    </script>
+</body>
+</html>

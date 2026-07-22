@@ -1,0 +1,55 @@
+HELP.md
+.gradle
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+### VS Code ###
+.vscode/
+
+### k6 성능 테스트 ###
+k6/results/
+k6/.env
+
+### Claude Code / MCP 로컬 개발 도구 (개인 환경, 저장소에 포함 안 함) ###
+.claude/
+.mcp.json
+.shrimp_data/
+mcp-shrimp-task-manager/
+
+### 환경변수 / 시크릿 (절대 커밋 금지) ###
+.env
+.env.*
+!.env.example
+
+### JWT 서명 키 (앱 최초 실행 시 자동 생성됨 - ProjectApplication#generateRsaKeysIfAbsent 참고) ###
+src/main/resources/keys/

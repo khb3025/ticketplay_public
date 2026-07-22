@@ -1,0 +1,49 @@
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+#  AWS 나 다른 환경으로 DB 셋팅 시
+#  datasource:
+#    url: jdbc:mariadb://${DB_HOST}:3306/ticket_db
+#    username: ${DB_USERNAME}
+#    password: ${DB_PASSWORD}
+#    driver-class-name: org.mariadb.jdbc.Driver
+#    hikari:
+#      maximum-pool-size: 50
+#      minimum-idle: 20
+#      connection-timeout: 30000
+#      idle-timeout: 600000
+#      max-lifetime: 1800000
+#      leak-detection-threshold: 60000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        show_sql: false
+        format_sql: true
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true # 기존 DB가 존재해도 flyway 적용
+    baseline-version: 0 # 기존 DB를 버전 0으로 간주
+    locations: classpath:db/migration
+    clean-disabled: true # 운영 clean 금지 == true
+    validate-on-migrate: true # 마이그레이션 전 검증
+
+
+logging:
+  level:
+    root: WARN
+    com.example.ticket: INFO
+    org.flywaydb: INFO
+  file:
+    name: /var/log/ticket-service/application.log
+  logback:
+    rolling policy:
+      max-file-size: 1000MB
+      max-history: 30
+      clean-history-on-start: false

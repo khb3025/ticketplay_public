@@ -1,0 +1,500 @@
+/* 타이머 */
+.booking-timer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff5f6;
+    padding: 12px 20px;
+    border-radius: 8px;
+    border: 2px solid #ff4757;
+}
+
+.timer-label {
+    font-size: 14px;
+    color: #666;
+}
+
+.timer-value {
+    font-size: 24px;
+    font-weight: bold;
+    color: #ff4757;
+    font-family: 'Courier New', monospace;
+}
+
+/* 좌석 레이아웃 */
+.seat-layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 30px;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+/* 좌석맵 컨테이너 */
+.seat-map-container {
+    background: white;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+.seat-map-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.seat-map-header h2 {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.zoom-controls button {
+    width: 32px;
+    height: 32px;
+    border: 1px solid #ddd;
+    background: white;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: bold;
+    transition: all 0.3s;
+}
+
+.zoom-controls button:hover {
+    background: #f9f9f9;
+    border-color: #ff4757;
+    color: #ff4757;
+}
+
+#zoomLevel {
+    font-size: 14px;
+    font-weight: 600;
+    color: #666;
+    min-width: 50px;
+    text-align: center;
+}
+
+/* 무대 */
+.stage {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    text-align: center;
+    padding: 20px;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 18px;
+    margin-bottom: 40px;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+/* 좌석맵 래퍼 */
+.seat-map-wrapper {
+    overflow: auto;
+    max-height: 700px;
+    padding: 20px;
+    border: 1px solid #f0f0f0;
+    border-radius: 12px;
+}
+
+.seat-map {
+    transform-origin: top center;
+    transition: transform 0.3s ease;
+    min-width: 600px;
+}
+
+/* 구역 레이블 */
+.section-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #666;
+    margin: 25px 0 12px;
+    padding-left: 40px;
+}
+
+.section-label:first-of-type {
+    margin-top: 0;
+}
+
+/* 좌석 섹션 */
+.seat-section {
+    margin-bottom: 30px;
+}
+
+/* 좌석 행 */
+.seat-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    justify-content: center;
+}
+
+.row-label {
+    width: 30px;
+    text-align: center;
+    font-weight: 600;
+    color: #666;
+    font-size: 13px;
+}
+
+/* 좌석 */
+.seat {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+}
+
+.seat.available {
+    background: #f0f0f0;
+    border: 2px solid #ddd;
+    color: #666;
+}
+
+.seat.available:hover {
+    background: #fff5f6;
+    border-color: #ff4757;
+    color: #ff4757;
+    transform: scale(1.1);
+}
+
+.seat.selected {
+    background: #ff4757;
+    border: 2px solid #e63946;
+    color: white;
+    transform: scale(1.1);
+    box-shadow: 0 2px 8px rgba(255, 71, 87, 0.4);
+}
+
+.seat.taken {
+    background: #fff0c0;
+    border: 2px solid #f0c040;
+    color: #b8860b;
+    cursor: not-allowed;
+}
+
+.seat.reserved {
+    background: #e0e0e0;
+    border: 2px solid #ccc;
+    color: #999;
+    cursor: not-allowed;
+}
+
+/* VIP석 스타일 */
+.vip-section .seat.available {
+    background: #fff3e0;
+    border-color: #ff9800;
+    color: #f57c00;
+}
+
+.vip-section .seat.available:hover {
+    background: #ffe0b2;
+    border-color: #f57c00;
+}
+
+/* 범례 */
+.seat-legend {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-top: 30px;
+    padding-top: 25px;
+    border-top: 2px solid #f0f0f0;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #666;
+}
+
+.legend-box {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 2px solid #ddd;
+}
+
+.legend-box.available {
+    background: #f0f0f0;
+}
+
+.legend-box.selected {
+    background: #ff4757;
+    border-color: #e63946;
+}
+
+.legend-box.reserved {
+    background: #e0e0e0;
+    border-color: #ccc;
+}
+
+/* 사이드바 */
+.booking-sidebar {
+    background: white;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    position: sticky;
+    top: 100px;
+    height: fit-content;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+}
+
+.sidebar-header h3 {
+    font-size: 20px;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.sidebar-section {
+    margin-bottom: 25px;
+    padding-bottom: 25px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.sidebar-section:last-of-type {
+    border-bottom: none;
+}
+
+.sidebar-section h4 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: #333;
+}
+
+/* 공연 요약 */
+.performance-summary {
+    display: flex;
+    gap: 15px;
+}
+
+.perf-poster {
+    flex-shrink: 0;
+}
+
+.perf-poster img {
+    width: 100px;
+    height: 140px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.perf-details {
+    flex: 1;
+}
+
+.perf-title {
+    font-weight: 600;
+    font-size: 16px;
+    margin-bottom: 8px;
+    color: #333;
+}
+
+.perf-info {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 5px;
+}
+
+/* 선택한 좌석 목록 */
+.selected-seat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #999;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.selected-seat-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: #f9f9f9;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.seat-id {
+    font-weight: 600;
+    color: #333;
+    min-width: 50px;
+}
+
+.seat-grade {
+    padding: 3px 8px;
+    background: #fff5f6;
+    color: #ff4757;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.seat-price {
+    margin-left: auto;
+    font-weight: 600;
+    color: #333;
+}
+
+.remove-btn {
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: #ff4757;
+    color: white;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.remove-btn:hover {
+    background: #e63946;
+    transform: scale(1.1);
+}
+
+/* 가격 정보 */
+.price-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.price-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    color: #666;
+}
+
+.price-row.total {
+    margin-top: 8px;
+    padding-top: 15px;
+    border-top: 2px solid #f0f0f0;
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+}
+
+.price-row.total span:last-child {
+    color: #ff4757;
+    font-size: 22px;
+}
+
+/* 할인 배너 */
+.discount-banner {
+    background: linear-gradient(135deg, #ff9800 0%, #ff6b35 100%);
+    color: white;
+    text-align: center;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+/* 안내사항 */
+.sidebar-notice {
+    background: #f9f9f9;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 20px;
+}
+
+.notice-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.sidebar-notice ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar-notice ul li {
+    font-size: 12px;
+    color: #666;
+    line-height: 1.8;
+    padding-left: 15px;
+    position: relative;
+}
+
+.sidebar-notice ul li:before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: #ff4757;
+}
+
+/* 반응형 */
+@media (max-width: 1400px) {
+    .seat-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .booking-sidebar {
+        position: static;
+        max-height: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .seat-map-container {
+        padding: 20px 15px;
+    }
+
+    .booking-sidebar {
+        padding: 20px;
+    }
+
+    .seat {
+        width: 28px;
+        height: 28px;
+        font-size: 10px;
+    }
+
+    .row-label {
+        width: 25px;
+        font-size: 11px;
+    }
+
+    .seat-legend {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+}

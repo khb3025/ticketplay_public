@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{common/base}">
+    <head>
+        <title>TicketPlay - 메인</title>
+    </head>
+    <body>
+        <div layout:fragment="content">
+            <!-- 메인 배너 -->
+            <section class="hero-banner">
+                <div class="hero-content">
+                    <h1 class="hero-title">티켓 예매의 모든 것</h1>
+                    <p class="hero-subtitle">콘서트, 뮤지컬, 연극, 전시까지 한번에</p>
+                    <div class="hero-search">
+                        <input id="searchWorkText" type="text" placeholder="어떤 공연을 찾으시나요?" class="hero-search-input">
+                        <button class="hero-search-btn" onclick="searchWorks()">검색</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 메인 컨텐츠 -->
+            <div class="container">
+                <!-- HOT 콘서트 섹션 -->
+                <section class="section" id="concert">
+                    <div class="section-header">
+                        <h2 class="section-title">🔥 HOT 콘서트</h2>
+                        <a th:href="@{/work/list.do(category=concert)}" class="more-btn">더보기 →</a>
+                    </div>
+                    <div class="grid">
+
+                        <div class="card" style="display: none;">
+                            <div class="card-image"></div>
+                            <div class="card-body">
+                                <span class="card-badge concert">콘서트</span>
+                                <div class="card-rating"></div>
+                                <h3 class="card-title"></h3>
+                                <p class="card-info"></p>
+                                <p class="card-info"></p>
+                                <div class="card-price">
+                                    <span class="price"></span>
+                                    <button class="btn btn-primary btn-sm">예매하기</button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- 뮤지컬 섹션 -->
+                <section class="section" id="musical">
+                    <div class="section-header">
+                        <h2 class="section-title">🎭 인기 뮤지컬</h2>
+                        <a th:href="@{/work/list.do(category=musical)}" class="more-btn">더보기 →</a>
+                    </div>
+                    <div class="grid">
+
+                    </div>
+                </section>
+
+                <!-- 연극 섹션 -->
+                <section class="section" id="play">
+                    <div class="section-header">
+                        <h2 class="section-title">🎬 화제의 연극</h2>
+                        <a th:href="@{/work/list.do(category=play)}" class="more-btn">더보기 →</a>
+                    </div>
+                    <div class="grid">
+
+                    </div>
+                </section>
+
+                <!-- 전시 섹션 -->
+                <section class="section" id="exhibition">
+                    <div class="section-header">
+                        <h2 class="section-title">🖼️ 놓칠 수 없는 전시</h2>
+                        <a th:href="@{/work/list.do(category=exhibition)}" class="more-btn">더보기 →</a>
+                    </div>
+
+                    <div class="grid">
+
+                    </div>
+
+                </section>
+            </div>
+
+            <script>
+                // Add JavaScript code here
+                $(function(){
+                    renderWorks();
+                    // SearchText Enter 이벤트
+                    $("#searchWorkText").on("keyup", function(e) {
+                        if (e.key === "Enter"){
+                            searchWorks();
+                        };
+                    });
+                    // 예매하기 버튼 이벤트
+                    $(document).on("click",".card", function(e) {
+                        let workId = $(this).find("button").attr("id");
+                        console.log("workId >>>", workId);
+                        location.href = "/work/detail.do?workId=" + workId;
+                    });
+
+                });
+
+                function renderWorks() {
+                    console.log("renderWorks working")
+                    $.ajax({
+                        url: '/api/work/main',
+                        type: 'GET',
+                        dataType: 'json',
+                        success: function(resp) {
+                            console.log(resp);
+                            const worksByCategory = resp.data;
+                            renderCard("#concert", worksByCategory.concert);
+                            renderCard("#musical", worksByCategory.musical);
+                            renderCard("#play", worksByCategory.play);
+                            renderCard("#exhibition", worksByCategory.exhibition);
+
+                        },
+                        error: function (error) {
+                            console.error('Error fetching works:', error);
+                        }
+                    })
+                }
+
+                // 카테고리 별 아이템 Render
+                function renderCard(categorySelector, works) {
+                    console.log("categorySelector >>>", categorySelector);
+                    console.log("works >>>", works);
+                    let $firstCard = $("#concert .card").eq(0).clone().show();
+                    let $grid = $(categorySelector).find(".grid").empty();
+                    $.each(works, function (idx, work) {
+                        let $card = $($firstCard).clone();
+                        $($card).find(".card-image").addClass("concert" + (idx + 1)).text(work.workName);
+                        switch (work.category) {
+                            case 'concert':
+                                $($card).find('.card-badge').text('콘서트');
+                                break;
+                            case 'musical':
+                                $($card).find('.card-badge').text('뮤지컬');
+                                break;
+                            case 'play':
+                                $($card).find('.card-badge').text('연극');
+                                break;
+                            case 'exhibition':
+                                $($card).find('.card-badge').text('전시');
+                                break;
+                        }
+                        $($card).find('.card-rating').text('⭐' + work.rating);
+                        $($card).find('.card-title').text(work.workName);
+                        $($card).find('.card-info').remove();
+                        work.schedules.forEach(schedule => {
+                            let startDate = schedule.startTime.split('T')[0].replaceAll('-', '.');
+                            let endDate = schedule.endTime.split('T')[0].replaceAll('-', '.');
+                            let period = $(`<p class="card-info">📅 ${startDate} ~ ${endDate} </p>`)
+                            $($card).find('.card-price').before(period);
+                        });
+                        let placeNode = $(`<p class="card-info">📍 ${work.place}</p>`);
+                        $($card).find('.card-price').before(placeNode);
+                        $($card).find('.price').text(Number(work.price).toLocaleString() + '원');
+                        $($card).find(".card-price .btn.btn-primary.btn-sm").attr("id", work.workId);
+                        $($grid).append($card);
+                    });
+                }
+
+                function searchWorks() {
+                    let searchText = $("#searchWorkText").val().trim();
+                    console.log("searchText >>>", searchText);
+                    $.ajax({
+                        url: '/api/work/search',
+                        type: 'GET',
+                        data: { searchText: searchText },
+                        dataType: 'json',
+                        success: function(resp) {
+                            console.log(resp);
+                            const worksByCategory = resp.data;
+                            renderCard("#concert", worksByCategory.concert);
+                            renderCard("#musical", worksByCategory.musical);
+                            renderCard("#play", worksByCategory.play);
+                            renderCard("#exhibition", worksByCategory.exhibition);
+                        }
+                    })
+                }
+
+
+            </script>
+        </div>
+    </body>
+
+</html>

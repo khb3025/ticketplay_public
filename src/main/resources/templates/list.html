@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{common/base}">
+<head>
+    <title>TicketPlay</title>
+</head>
+<body>
+    <div layout:fragment="content">
+
+        <section class="page-banner" id="page-banner">
+            <h1 id="banner-title"></h1>
+            <p id="banner-desc"></p>
+            <div class="hero-search">
+                <input id="searchWorkText" type="text" placeholder="어떤 공연을 찾으시나요?" class="hero-search-input" data-listener-added_78c90001="true">
+                <button class="hero-search-btn" onclick="renderList(0)">검색</button>
+            </div>
+        </section>
+
+        <!-- 페이지 배너 -->
+        <div class="container">
+            <!-- 빵가루 -->
+            <div class="breadcrumb">
+                <a href="index.html">홈</a>
+                <span>›</span>
+                <span id="breadcrumb-label"></span>
+            </div>
+
+            <!-- 필터 바 -->
+            <!--
+            <div class="filter-bar">
+                <div class="filter-left" id="filter-left">
+                    <span class="filter-label">장르</span>
+                </div>
+                <div class="filter-right">
+                    <span class="result-count">총 <strong id="result-count">0</strong>개의 공연</span>
+                    <select class="sort-select" id="sort-select">
+                        <option>인기순</option>
+                        <option>최신순</option>
+                        <option>낮은 가격순</option>
+                        <option>높은 가격순</option>
+                        <option>평점순</option>
+                    </select>
+                </div>
+            </div>
+            -->
+            <!-- 카드 목록 -->
+            <div class="category-grid" id="card-grid">
+                <div class="card" style="display: none;">
+                    <div class="card-image concert1"></div>
+                    <div class="card-body">
+                        <span class="card-badge"></span>
+                        <div class="card-rating"></div>
+                        <h3 class="card-title"></h3>
+                        <p class="card-info"></p>
+                        <p class="card-info"></p>
+                        <div class="card-price">
+                            <span class="price">${item.price}</span>
+                            <button class="btn btn-primary btn-sm">예매하기</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 페이지네이션 -->
+            <div class="pagination">
+                <button class="page-btn" data-role="prevBtn" id="prevBtn">‹</button>
+                <button class="page-btn" data-role="nextBtn" id="nextBtn">›</button>
+            </div>
+        </div>
+
+        <script th:inline="javascript">
+            const category = /*[[${category}]]*/ 'concert';
+            var data = undefined;
+            $(function(){
+                // 주석처럼 보이는 코드가 실제 Thymeleaf가 controller로 부터 받아오는 값 그 이후의 문자열은 default값 의미
+                const category = /*[[${category}]]*/ 'concert';
+                console.log(category);
+                console.log("html category >>>", category);
+                activeHeader();
+                renderTitle();
+                renderBreadCrumb();
+                renderList(0);
+
+                // 페이지 이벤트
+                $(document).on("click",".page-btn", function(e){
+                    let pageBtnData = $(this).data("role");
+                    let $activePage = $(".pagination .page-btn.active");
+                    let activeNumber = $activePage.text();
+
+                    if(Number(activeNumber) === Number($(this).text())){
+                        return;
+                    }
+                    console.log("pageBtnData >>> ", pageBtnData);
+                    switch(pageBtnData){
+                        case "prevBtn":
+                            if(parseInt(activeNumber) > 1){
+                                // $activePage.removeClass("active");
+                                // $activePage.before().addClass("active");
+                                renderList(parseInt(activeNumber)-1 -1);
+                            }
+                            break;
+                        case "nextBtn":
+                            if(parseInt(activeNumber) < data.totalPages){
+                                // $activePage.removeClass("active");
+                                // $activePage.after().addClass("active");
+                                renderList(parseInt(activeNumber)-1 +1);
+                            }
+                            break;
+                        default:
+                            $activePage.removeClass("active");
+                            $(this).addClass("active");
+                            renderList(parseInt($(this).text()) -1 );
+                            break;
+                    }
+                    renderPage();
+                });
+
+                // 검색 버튼 이벤트
+                $("#searchWorkText").on("keyup", function(e){
+                    if(e.keyCode === 13){
+                        renderList(0);
+                    }
+                });
+
+                // 예매하기 버튼 이벤트
+                $(document).on("click",".card", function(e) {
+                    let workId = $(this).find("button").attr("id");
+                    console.log("workId >>>", workId);
+                    location.href = "/work/detail.do?workId=" + workId;
+                });
+
+            });
+
+            function activeHeader(){
+                let navEl = $("a[id^='nav-']").removeAttr('style');
+                $.each(navEl, function(i, el){
+                    if (el.id === 'nav-' + category){
+                        $(el).css('color', '#ff4757');
+                    }
+                })
+            }
+
+            function renderTitle(){
+                let $title = $("#banner-title");
+                let $desc = $("#banner-desc");
+
+                // 배너
+                $('.page-banner').removeClass().attr('class','page-banner ' + category);
+
+                switch (category) {
+                    case 'concert':
+                        $title.text('🔥 '+'콘서트');
+                        $desc.text('국내외 최고의 아티스트들의 공연을 한자리에서 만나보세요');
+                        document.title = '콘서트' + ' - TicketPlay';
+                        break;
+                    case 'musical':
+                        $title.text('🎭 '+'뮤지컬');
+                        $desc.text('감동과 울림이 있는 뮤지컬 공연을 만나보세요');
+                        document.title = '뮤지컬' + ' - TicketPlay';
+                        break;
+                    case 'play':
+                        $title.text('🎬 '+'연극');
+                        $desc.text('무대 위의 생생한 감동, 연극의 세계로 초대합니다');
+                        document.title = '연극' + ' - TicketPlay';
+                        break;
+                    case 'exhibition':
+                        $title.text('🖼️ '+'전시회');
+                        $desc.text('세계적인 명작부터 현대 미술까지, 예술의 향기를 느껴보세요');
+                        document.title = '전시회' + ' - TicketPlay';
+                        break;
+                }
+            }
+
+            function renderBreadCrumb(){
+                let $label = $("#breadcrumb-label");
+                switch (category) {
+                    case 'concert':
+                        $label.text('콘서트');
+                        break;
+                    case 'musical':
+                        $label.text('뮤지컬');
+                        break;
+                    case 'play':
+                        $label.text('연극');
+                        break;
+                    case 'exhibition':
+                        $label.text('전시회');
+                        break;
+                }
+            }
+
+            function renderList(currPage) {
+                console.log("renderList !!!")
+                console.log("renderList currPage >>> ", currPage);
+                let searchText = $("#searchWorkText").val();
+                $.ajax({
+                    url: '/api/work/' + category + '/list',
+                    type: 'GET',
+                    data: {
+                        page: currPage,
+                        searchText : searchText,
+                        size: 12,
+                    },
+                    dataType: 'json',
+                    success: function (resp) {
+                        console.log("resp >>> ", resp);
+                        data = resp.data;
+                        let $copyCard = $("#card-grid").find(".card").eq(0).show().clone();
+                        let $cardGrid = $("#card-grid").empty();
+                        resp.data.content.forEach((work,idx) => {
+                            let $card = $($copyCard).clone();
+                            $($card).find(".card-image").removeClass("concert1").addClass("concert" + (idx + 1)).text(work.workName); // 카드 이미지
+                            switch (work.category) {
+                                case 'concert':
+                                    $($card).find('.card-badge').text('콘서트');
+                                    break;
+                                case 'musical':
+                                    $($card).find('.card-badge').text('뮤지컬');
+                                    break;
+                                case 'play':
+                                    $($card).find('.card-badge').text('연극');
+                                    break;
+                                case 'exhibition':
+                                    $($card).find('.card-badge').text('전시');
+                                    break;
+                            }
+                            $($card).find(".card-rating").text(work.rating);
+                            $($card).find(".card-title").text(work.workName);
+                            $($card).find(".card-info").remove();
+                            work.schedules.forEach(schedule => {
+                                let startDate = schedule.startTime.split('T')[0].replaceAll('-', '.');
+                                let endDate = schedule.endTime.split('T')[0].replaceAll('-', '.');
+                                let $info = $(`<p class="card-info">📅 ${startDate} ~ ${endDate}</p>`);
+                                $($card).find(".card-price").before($info);
+                            });
+                            let placeNode = $(`<p class="card-info">📍 ${work.place}</p>`);
+                            $($card).find(".card-price").before(placeNode);
+                            $($card).find(".price").text(Number(work.price).toLocaleString()+'원');
+                            $($card).find(".card-price .btn.btn-primary.btn-sm").attr("id", work.workId);
+                            $($cardGrid).append($card);
+                        });
+
+                        renderPage();
+                    }
+                })
+            }
+
+            <!-- 페이지네이션 -->
+            /*
+            <div class="pagination">
+                <button class="page-btn disabled" id="prevBtn">‹</button>
+                <button class="page-btn" data-role="pageNumber">1</button>
+                <button class="page-btn" id="nextBtn">›</button>
+            </div>
+            */
+
+            function renderPage(){
+                console.log("renderPage !!!")
+                console.log("pageable >>> ", data.pageable);
+                $(".pagination button[data-role='pageNumber']").remove(); //초기화
+                console.log("data.pageable.pageNumber >>> ",data.pageable.pageNumber)
+                console.log("data.totalPages >>> ",data.totalPages)
+                if(Number(data.pageable.pageNumber) === 0){
+                    $("#prevBtn").prop("disabled", true).addClass("disabled");
+                    $("#nextBtn").prop("disabled", false).removeClass("disabled");
+                }else if(Number(data.pageable.pageNumber) === Number(data.totalPages) - 1){
+                    $("#prevBtn").prop("disabled", false).removeClass("disabled");
+                    $("#nextBtn").prop("disabled", true).addClass("disabled");
+                }else{
+                    $("#prevBtn").prop("disabled", false).removeClass("disabled");
+                    $("#nextBtn").prop("disabled", false).removeClass("disabled");
+                }
+
+                for(let i = 0; i < data.totalPages; i++){
+                    let $pageBtn = $(`<button class="page-btn" data-role="pageNumber">${i+1}</button>`);
+                    if(i === data.pageable.pageNumber){
+                        $pageBtn.addClass("active");
+                    }
+                    $("#nextBtn").before($pageBtn);
+                }
+            }
+
+        </script>
+
+    </div>
+</body>
+</html>

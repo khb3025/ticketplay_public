@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- CSRF 토큰 메타태그 제거 (JWT 방식으로 전환, CSRF disabled) -->
+    <!-- <meta name="_csrf" th:content="${_csrf.token}"/> -->
+    <!-- <meta name="_csrf_header" th:content="${_csrf.headerName}"/> -->
+    <title>로그인 - TicketPlay</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <script th:src="@{/webjars/jquery/3.7.1/jquery.min.js}"></script>
+    <style>
+        body {
+            background: #f5f5f5;
+        }
+
+        .login-wrapper {
+            min-height: calc(100vh - 200px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .login-container {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            padding: 50px 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .login-logo {
+            font-size: 32px;
+            font-weight: bold;
+            color: #ff4757;
+            margin-bottom: 10px;
+        }
+
+        .login-subtitle {
+            font-size: 16px;
+            color: #666;
+        }
+
+        .login-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: #f9f9f9;
+            padding: 5px;
+            border-radius: 10px;
+        }
+
+        .login-tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            color: #999;
+            transition: all 0.3s;
+        }
+
+        .login-tab.active {
+            background: white;
+            color: #ff4757;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .social-login {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .social-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .social-btn.kakao {
+            background: #FEE500;
+            border-color: #FEE500;
+            color: #3c1e1e;
+        }
+
+        .social-btn.naver {
+            background: #03C75A;
+            border-color: #03C75A;
+            color: white;
+        }
+
+        .social-btn.google {
+            border-color: #ddd;
+            color: #666;
+        }
+
+        .divider {
+            position: relative;
+            text-align: center;
+            margin: 30px 0;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .divider:before,
+        .divider:after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            width: 42%;
+            height: 1px;
+            background: #ddd;
+        }
+
+        .divider:before {
+            left: 0;
+        }
+
+        .divider:after {
+            right: 0;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .remember-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+
+        .remember-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .remember-checkbox input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .remember-checkbox label {
+            font-size: 14px;
+            color: #666;
+            cursor: pointer;
+        }
+
+        .find-links {
+            display: flex;
+            gap: 15px;
+            font-size: 14px;
+        }
+
+        .find-links a {
+            color: #666;
+            text-decoration: none;
+        }
+
+        .find-links a:hover {
+            color: #ff4757;
+        }
+
+        .find-links span {
+            color: #ddd;
+        }
+
+        .signup-section {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid #f0f0f0;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .signup-section a {
+            color: #ff4757;
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .signup-section a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <!-- 헤더 -->
+    <header>
+        <div class="header-container">
+            <a href="index.html" class="logo">TICKETPLAY</a>
+            <div class="header-right">
+                <a th:href="@{/}" class="btn btn-outline">홈으로</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 로그인 컨텐츠 -->
+    <div class="login-wrapper">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="login-logo">🎫 로그인</div>
+                <p class="login-subtitle">간편하게 로그인하고 공연을 예매하세요</p>
+            </div>
+
+            <!-- 탭 -->
+            <!--
+            <div class="login-tabs">
+
+                <button class="login-tab active" onclick="showTab('social')">
+                    소셜 로그인
+                </button>
+
+                <button class="login-tab" onclick="showTab('ticketplay')">
+                    TicketPlay 아이디
+                </button>
+
+            </div>
+            -->
+            <!-- 소셜 로그인 탭 -->
+            <!--
+            <div id="socialTab" class="tab-content">
+                <div class="social-login">
+                    <button class="social-btn kakao" onclick="socialLogin('kakao')">
+                        <span style="font-size: 20px;">💬</span>
+                        <span>카카오로 3초만에 시작하기</span>
+                    </button>
+                    <button class="social-btn naver" onclick="socialLogin('naver')">
+                        <span style="font-size: 20px; font-weight: bold;">N</span>
+                        <span>네이버로 시작하기</span>
+                    </button>
+                    <button class="social-btn google" onclick="socialLogin('google')">
+                        <span style="font-size: 20px;">G</span>
+                        <span>Google로 시작하기</span>
+                    </button>
+                </div>
+
+                <div class="signup-section">
+                    <span>아직 회원이 아니신가요?</span>
+                    <a href="javascript:void(0)" th:onclick="|location.href='@{signup.do}'|">회원가입</a>
+                </div>
+            </div>
+            -->
+            <!-- TicketPlay 아이디 로그인 탭 -->
+            <div id="ticketplayTab" class="tab-content active">
+                <form class="login-form" onsubmit="ticketplayLogin(event)">
+                    <div class="form-group">
+                        <label>아이디</label>
+                        <input type="text" placeholder="아이디를 입력하세요" name="userId" id="userId" required>
+                    </div>
+                    <div class="form-group">
+                        <label>비밀번호</label>
+                        <input type="password" placeholder="비밀번호를 입력하세요" name="password" id="password" required>
+                    </div>
+
+                    <div class="remember-section">
+                        <div class="remember-checkbox">
+                            <input type="checkbox" id="remember-me" name="remember-me">
+                            <label for="remember-me">로그인 상태 유지</label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-large" style="margin-top: 10px;">
+                        로그인
+                    </button>
+                </form>
+
+                <div class="find-links" style="text-align: center; margin-top: 20px;">
+                    <a href="#" onclick="alert('아이디 찾기'); return false;">아이디 찾기</a>
+                    <span>|</span>
+                    <a href="#" onclick="alert('비밀번호 찾기'); return false;">비밀번호 찾기</a>
+                </div>
+
+                <div class="signup-section">
+                    <span>아직 회원이 아니신가요?</span>
+                    <a href="#" onclick="alert('회원가입 페이지로 이동'); return false;">회원가입</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 푸터 -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-bottom">
+                <p>&copy; 2026 TICKETPLAY. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 탭 전환
+        function showTab(tabName) {
+            // 모든 탭 버튼 비활성화
+            document.querySelectorAll('.login-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // 모든 탭 컨텐츠 숨기기
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // 선택한 탭 활성화
+            event.target.classList.add('active');
+
+            /* 소셜로그인 UI 활성화
+            if (tabName === 'social') {
+                document.getElementById('socialTab').classList.add('active');
+            } else {
+                document.getElementById('ticketplayTab').classList.add('active');
+            }
+             */
+            document.getElementById('ticketplayTab').classList.add('active');
+        }
+
+        // 소셜 로그인
+        function socialLogin(provider) {
+            let providerName = '';
+            switch(provider) {
+                case 'kakao':
+                    providerName = '카카오';
+                    break;
+                case 'naver':
+                    providerName = '네이버';
+                    break;
+                case 'google':
+                    providerName = 'Google';
+                    break;
+            }
+
+            // 실제로는 OAuth 인증 페이지로 리디렉션
+            alert(`${providerName} 로그인 처리 중...`);
+            
+            // 로그인 성공 시뮬레이션
+            setTimeout(() => {
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('userName', `${providerName} 사용자`);
+                localStorage.setItem('loginMethod', provider);
+                
+                // 이전 페이지로 돌아가거나 메인으로
+                const returnUrl = new URLSearchParams(window.location.search).get('return');
+                window.location.href = returnUrl || 'index.html';
+            }, 500);
+        }
+
+        // TicketPlay 로그인 (JWT 방식)
+        function ticketplayLogin(event) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+
+            const id = formData.get('userId');
+            const pw = formData.get('password');
+            const remember = formData.get('remember-me') === 'on';
+
+            $.ajax({
+                url: "/auth/login",
+                type: "POST",
+                data: JSON.stringify({ userId: id, password: pw, remember: remember }),
+                contentType: "application/json",
+                success: function(res) {
+                    // 모든 토큰은 서버가 httpOnly + SameSite=Strict 쿠키로 설정
+                    // 클라이언트에서 별도 저장 불필요
+                    location.href = "/";
+                },
+                error: function(xhr) {
+                    alert("로그인 실패: " + (xhr.responseJSON?.message || xhr.status));
+                }
+            });
+
+            /*
+            // [이전] 세션(CSRF) 방식 로그인
+            const token = $("meta[name='_csrf']").attr('content');
+            const header = $("meta[name='_csrf_header']").attr('content');
+            $.ajax({
+                url : "/login",
+                type : "POST",
+                data: JSON.stringify({ userId: id, password: pw, remember: rememberMe === 'on' }),
+                contentType: "application/json",
+                beforeSend: function(xhr) { xhr.setRequestHeader(header, token); },
+                success: function(res) {
+                    if (res.result === "ok") { location.href = "/"; }
+                },
+                error: function(request, status, error) {
+                    alert("code:"+request.status+"\n"+"message:"+request.responseText+"\n"+"error:"+error);
+                }
+            });
+            */
+
+
+            // formData 형식 @RequestBody로 받아야함.
+            // requestParam
+            /*
+            const requestParam = {
+                userId: id,
+                password: pw,
+                'remember-me': rememberMe === 'on' ? 'on' : null
+            }
+
+            $.ajax({
+                url : "/login",
+                type : "POST",
+                data: requestParam,
+                // processData: false,
+                // contentType: false,   // contentType 제거! (기본값: application/x-www-form-urlencoded)
+                beforeSend: function(xhr) {
+                    xhr.setRequestHeader(header, token);
+                },
+                success:function(res) {
+                    console.log("res : ", res);
+                    if (res.result === "ok") {
+                        location.href = "/";
+                    }else{
+                        console.log("fail: ", res.message);
+                    }
+                },
+                error:function(request, status, error) {
+                    alert("code:"+request.status+"\n"+"message:"+request.responseText+"\n"+"error:"+error);
+                }
+            });
+            */
+        }
+
+
+    </script>
+</body>
+</html>

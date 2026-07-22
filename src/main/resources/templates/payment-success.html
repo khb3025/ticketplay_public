@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>결제 완료 - TicketPlay</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <script th:src="@{/webjars/jquery/3.7.1/jquery.min.js}"></script>
+    <style>
+        .success-container {
+            max-width: 600px;
+            margin: 80px auto;
+            text-align: center;
+            padding: 0 20px;
+        }
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: #4caf50;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            font-size: 40px;
+        }
+        .success-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            color: #222;
+        }
+        .success-sub {
+            color: #666;
+            font-size: 15px;
+            margin-bottom: 40px;
+        }
+        .payment-detail {
+            background: #f9f9f9;
+            border-radius: 12px;
+            padding: 28px;
+            text-align: left;
+            margin-bottom: 30px;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            font-size: 14px;
+            border-bottom: 1px solid #eee;
+        }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-label { color: #666; }
+        .detail-value { font-weight: 600; }
+        .detail-value.amount { color: #ff4757; font-size: 18px; }
+        .btn-group { display: flex; gap: 12px; justify-content: center; }
+        .loading-overlay {
+            position: fixed; inset: 0;
+            background: rgba(255,255,255,0.9);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            font-size: 16px; color: #555; gap: 16px;
+            z-index: 999;
+        }
+        .spinner {
+            width: 48px; height: 48px;
+            border: 4px solid #eee;
+            border-top-color: #ff4757;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <a th:href="@{/}" class="logo">TICKETPLAY</a>
+        </div>
+    </header>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <span>결제를 확인하는 중입니다...</span>
+    </div>
+
+    <div class="success-container" id="successContent" style="display:none;">
+        <div class="success-icon">✓</div>
+        <h1 class="success-title">결제가 완료됐습니다!</h1>
+        <p class="success-sub">예매 내역은 마이페이지에서 확인하실 수 있습니다.</p>
+
+        <div class="payment-detail">
+            <div class="detail-row">
+                <span class="detail-label">주문번호</span>
+                <span class="detail-value" id="detailOrderId">-</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">결제수단</span>
+                <span class="detail-value" id="detailMethod">카드</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">결제금액</span>
+                <span class="detail-value amount" id="detailAmount">-</span>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <a th:href="@{/}" class="btn btn-secondary">홈으로</a>
+            <a th:href="@{/user/mypage.do}" class="btn btn-primary">예매 내역 확인</a>
+        </div>
+    </div>
+
+    <div class="success-container" id="failContent" style="display:none;">
+        <div class="success-icon" style="background:#ff4757;">✕</div>
+        <h1 class="success-title">결제 확인에 실패했습니다</h1>
+        <p class="success-sub" id="failMessage">잠시 후 다시 시도해주세요.</p>
+        <a th:href="@{/}" class="btn btn-primary">홈으로 돌아가기</a>
+    </div>
+
+    <script>
+        const params      = new URLSearchParams(window.location.search);
+        const paymentKey  = params.get('paymentKey');
+        const orderId     = params.get('orderId');
+        const amount      = parseInt(params.get('amount'));
+
+        const paymentInfo = JSON.parse(sessionStorage.getItem('paymentInfo') || '{}');
+        const scheduleId  = paymentInfo.scheduleId;
+        const workId      = paymentInfo.workId;
+
+        document.getElementById('detailOrderId').textContent = orderId;
+        document.getElementById('detailAmount').textContent  = amount ? amount.toLocaleString() + '원' : '-';
+
+        $.ajax({
+            url: '/api/payment/confirm',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ paymentKey, orderId, amount, scheduleId, workId }),
+            success: function(res) {
+                sessionStorage.removeItem('paymentInfo');
+                document.getElementById('loadingOverlay').style.display = 'none';
+                document.getElementById('successContent').style.display = 'block';
+            },
+            error: function(xhr) {
+                document.getElementById('loadingOverlay').style.display = 'none';
+                const msg = xhr.responseJSON?.message || '결제 확인 중 오류가 발생했습니다.';
+                document.getElementById('failMessage').textContent = msg;
+                document.getElementById('failContent').style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!-- 헤더 -->
+<header th:fragment="header">
+    <div class="header-container">
+        <div style="display: flex; align-items: center;">
+            <a th:href="@{/}" class="logo">TICKETPLAY</a>
+            <nav>
+                <a th:href="@{/work/list.do(category=concert)}" id="nav-concert">콘서트</a>
+                <a th:href="@{/work/list.do(category=musical)}" id="nav-musical">뮤지컬</a>
+                <a th:href="@{/work/list.do(category=play)}" id="nav-play">연극</a>
+                <a th:href="@{/work/list.do(category=exhibition)}" id="nav-exhibition">전시</a>
+            </nav>
+        </div>
+        <div class="header-right">
+            <div id="userInfo"
+                 xmlns:th="http://www.thymeleaf.org"
+                 xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+
+                <!-- 로그인된 경우 -->
+                <div sec:authorize="isAuthenticated()">
+                    <button type="button" class="btn btn-outline" onclick="location.href='/user/mypage.do'">
+                        <span sec:authentication="name">사용자</span>님
+                    </button>
+                    <button type="button" class="btn btn-secondary" style="padding: 10px 15px;"
+                            onclick="logout()">
+                        로그아웃
+                    </button>
+                </div>
+
+                <!-- 비로그인된 경우 -->
+                <div sec:authorize="isAnonymous()">
+                    <!-- thymeleaf의 location.href 사용 예-->
+                    <button type="button" class="btn btn-primary" th:onclick="|location.href='@{user/login.do}'|">
+                        로그인
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function logout() {
+            $.ajax({
+                url: '/auth/logout',
+                type: 'POST',
+                contentType: 'application/json',
+                success: function() {
+                    location.href = '/user/login.do';
+                },
+                error: function() {
+                    // 서버 오류 시에도 쿠키가 만료되므로 로그인 페이지로 이동
+                    location.href = '/user/login.do';
+                }
+            });
+        }
+    </script>
+</header>

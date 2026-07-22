@@ -1,0 +1,24 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  # Spring Boot 앱 (JVM 힙/GC, HTTP 요청, HikariCP 커넥션 풀 등)
+  - job_name: 'ticketplay-app'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['ticketplay-app:8080']
+
+  # MariaDB (커넥션 수, 슬로우 쿼리, InnoDB 지표 등)
+  - job_name: 'mysqld-exporter'
+    static_configs:
+      - targets: ['mysqld-exporter:9104']
+
+  # Redis (연결 클라이언트 수, 메모리, 커맨드 처리시간 등. master(ticketPlayRedis)만 대상)
+  - job_name: 'redis-exporter'
+    static_configs:
+      - targets: ['redis-exporter:9121']
+
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']

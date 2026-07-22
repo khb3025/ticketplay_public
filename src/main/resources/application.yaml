@@ -1,0 +1,60 @@
+spring:
+  config:
+    import: "optional:file:.env[.properties]"
+
+  application:
+    name: project
+
+  profiles:
+    active: local
+
+  thymeleaf:
+    cache: false
+
+  datasource:
+    url: jdbc:p6spy:mariadb://127.0.0.1:3307/ticketPlay
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.p6spy.engine.spy.P6SpyDriver
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 3000ms
+      password: ${REDIS_PASSWORD}
+      sentinel:
+        master: mymaster
+        nodes: localhost:26379, localhost:26380, localhost:26381
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus,metrics
+  endpoint:
+    health:
+      show-details: never
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+toss:
+  payments:
+    client-key: ${TOSS_CLIENT_KEY}
+    secret-key: ${TOSS_SECRET_KEY}
+    confirm-url: https://api.tosspayments.com/v1/payments/confirm
+    # true면 실제 Toss 서버를 호출하지 않고 항상 승인 성공으로 처리 (부하테스트 전용, prod 금지)
+    mock-enabled: true
+    connect-timeout-ms: 3000
+    read-timeout-ms: 5000
+
+security:
+  remember-me:
+    key: ${REMEMBER_ME_KEY}
+  cookie-secure: false
+jwt:
+  private-key-path: src/main/resources/keys/private_key.pem
+  public-key-path: src/main/resources/keys/public_key.pem
+  access-expiration: 1800      # 30분 (s)
+  refresh-expiration: 604800   # 7일 (s)

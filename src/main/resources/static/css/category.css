@@ -1,0 +1,215 @@
+/* 카테고리 목록 페이지 전용 스타일 */
+
+/* 페이지 배너 */
+.page-banner {
+    padding: 60px 30px;
+    text-align: center;
+    color: white;
+    margin-bottom: 40px;
+}
+
+.page-banner.concert  { background: linear-gradient(135deg, #E11D48 0%, #F43F5E 100%); }
+.page-banner.musical  { background: linear-gradient(135deg, #1E40AF 0%, #3B82F6 100%); }
+.page-banner.play     { background: linear-gradient(135deg, #0891B2 0%, #06B6D4 100%); }
+.page-banner.exhibition { background: linear-gradient(135deg, #BE185D 0%, #EC4899 100%); }
+
+.page-banner h1 {
+    font-size: 42px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.page-banner p {
+    font-size: 18px;
+    opacity: 0.9;
+}
+
+/* 필터 바 */
+.filter-bar {
+    background: white;
+    border-radius: 12px;
+    padding: 20px 25px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.filter-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.filter-label {
+    font-weight: 600;
+    color: #555;
+    font-size: 14px;
+    margin-right: 4px;
+}
+
+.filter-btn {
+    padding: 8px 18px;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    background: white;
+    color: #555;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+    background: #ff4757;
+    color: white;
+    border-color: #ff4757;
+}
+
+.filter-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sort-select {
+    padding: 9px 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    color: #333;
+    cursor: pointer;
+    background: white;
+    transition: border-color 0.2s;
+}
+
+.sort-select:focus {
+    border-color: #ff4757;
+}
+
+.result-count {
+    font-size: 14px;
+    color: #888;
+}
+
+/* 카테고리 그리드 */
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 28px;
+    margin-bottom: 50px;
+}
+
+/* 카드 (main.css 스타일 재활용 + 추가) */
+.category-grid .card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    transition: all 0.3s;
+    cursor: pointer;
+}
+
+.category-grid .card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+}
+
+.category-grid .card-image {
+    width: 100%;
+    height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: bold;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+.category-grid .card-body {
+    padding: 20px;
+}
+
+/* 페이지네이션 */
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin-top: 20px;
+    margin-bottom: 60px;
+}
+
+.page-btn {
+    width: 40px;
+    height: 40px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: white;
+    color: #555;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    text-decoration: none;
+}
+
+.page-btn:hover,
+.page-btn.active {
+    background: #ff4757;
+    color: white;
+    border-color: #ff4757;
+}
+
+.page-btn.disabled {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+/* 빵가루 (breadcrumb) */
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 20px;
+}
+
+.breadcrumb a {
+    color: #888;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.breadcrumb a:hover {
+    color: #ff4757;
+}
+
+.breadcrumb span {
+    color: #333;
+    font-weight: 500;
+}
+
+/* 반응형 */
+@media (max-width: 768px) {
+    .page-banner h1 { font-size: 28px; }
+    .page-banner p  { font-size: 15px; }
+    .filter-bar { flex-direction: column; align-items: flex-start; }
+    .category-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+    .category-grid .card-image { height: 160px; font-size: 18px; }
+}
+
+@media (max-width: 480px) {
+    .category-grid { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,326 @@
+/* 대기열 페이지 전용 스타일 */
+body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+}
+
+.waiting-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+}
+
+.waiting-container {
+    max-width: 700px;
+    width: 100%;
+    background: white;
+    border-radius: 24px;
+    padding: 60px 50px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    text-align: center;
+}
+
+/* 로딩 스피너 */
+.waiting-spinner {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 40px;
+    border: 6px solid #f0f0f0;
+    border-top: 6px solid #ff4757;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* 타이틀 */
+.waiting-title {
+    font-size: 36px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 15px;
+}
+
+.waiting-subtitle {
+    font-size: 16px;
+    color: #666;
+    margin-bottom: 50px;
+}
+
+/* 대기열 정보 */
+.queue-info {
+    background: linear-gradient(135deg, #ff4757 0%, #ff6b81 100%);
+    border-radius: 20px;
+    padding: 40px 30px;
+    margin-bottom: 40px;
+    color: white;
+}
+
+.queue-position-wrapper {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.queue-label {
+    font-size: 18px;
+    font-weight: 500;
+    opacity: 0.9;
+}
+
+.queue-position {
+    font-size: 72px;
+    font-weight: bold;
+    line-height: 1;
+    text-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    font-family: 'Courier New', monospace;
+    letter-spacing: -2px;
+}
+
+.queue-unit {
+    font-size: 28px;
+    font-weight: 600;
+    opacity: 0.9;
+}
+
+/* 통계 정보 */
+.queue-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding-top: 30px;
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.stat-item {
+    text-align: center;
+}
+
+.stat-label {
+    font-size: 14px;
+    opacity: 0.8;
+    margin-bottom: 8px;
+}
+
+.stat-value {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+/* 진행 바 */
+.progress-container {
+    margin-bottom: 40px;
+}
+
+.progress-bar {
+    height: 12px;
+    background: #f0f0f0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff4757 0%, #ff6b81 100%);
+    border-radius: 10px;
+    transition: width 0.5s ease-out;
+    width: 0%;
+    box-shadow: 0 0 10px rgba(255, 71, 87, 0.5);
+}
+
+.progress-text {
+    font-size: 14px;
+    color: #666;
+    font-weight: 600;
+}
+
+/* 업데이트 로그 */
+.update-log {
+    background: #f9f9f9;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 30px;
+    text-align: left;
+}
+
+.log-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #666;
+    margin-bottom: 12px;
+}
+
+.log-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.log-item {
+    font-size: 13px;
+    color: #666;
+    padding: 8px 12px;
+    background: white;
+    border-radius: 6px;
+    border-left: 3px solid #ff4757;
+}
+
+/* 안내사항 */
+.waiting-notice {
+    background: #fff3e0;
+    border-left: 4px solid #ff9800;
+    border-radius: 12px;
+    padding: 25px;
+    text-align: left;
+    margin-bottom: 30px;
+}
+
+.waiting-notice h3 {
+    font-size: 16px;
+    color: #f57c00;
+    margin-bottom: 15px;
+}
+
+.waiting-notice ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.waiting-notice ul li {
+    font-size: 13px;
+    color: #666;
+    line-height: 2;
+    padding-left: 20px;
+    position: relative;
+}
+
+.waiting-notice ul li:before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: #ff9800;
+    font-weight: bold;
+}
+
+/* 공연 정보 */
+.performance-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding-top: 30px;
+    border-top: 2px solid #f0f0f0;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+}
+
+.info-icon {
+    font-size: 28px;
+    flex-shrink: 0;
+}
+
+.info-title {
+    font-weight: 600;
+    color: #333;
+    font-size: 14px;
+    margin-bottom: 4px;
+}
+
+.info-detail {
+    font-size: 13px;
+    color: #999;
+}
+
+/* 하단 푸터 */
+.waiting-footer {
+    margin-top: 40px;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.waiting-footer p {
+    font-size: 14px;
+}
+
+/* 반응형 */
+@media (max-width: 768px) {
+    .waiting-container {
+        padding: 40px 30px;
+    }
+
+    .waiting-title {
+        font-size: 28px;
+    }
+
+    .queue-position {
+        font-size: 56px;
+    }
+
+    .queue-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .performance-info {
+        grid-template-columns: 1fr;
+    }
+
+    .queue-position-wrapper {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .queue-unit {
+        font-size: 20px;
+    }
+}
+
+/* 애니메이션 효과 */
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+}
+
+.queue-position {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+/* 로딩 효과 */
+@keyframes shimmer {
+    0% {
+        background-position: -1000px 0;
+    }
+    100% {
+        background-position: 1000px 0;
+    }
+}
+
+.progress-fill {
+    background: linear-gradient(90deg, #ff4757 0%, #ff6b81 50%, #ff4757 100%);
+    background-size: 1000px 100%;
+    animation: shimmer 3s infinite linear;
+}

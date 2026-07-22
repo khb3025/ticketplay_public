@@ -1,0 +1,27 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate # create # validate
+    properties:
+      hibernate:
+        show_sql: false
+        format_sql: true
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true # 기존 DB가 존재해도 flyway 적용
+    baseline-version: 0 # 기존 DB를 버전 0으로 간주
+    locations: classpath:db/migration,classpath:db/migration/local
+    clean-disabled: false # 로컬 clean
+    validate-on-migrate: false # 마이그레이션 전 검증 / 운영: true(필수) / 개발(상황에 따라 활성화)
+
+logging:
+  level:
+    root: DEBUG
+    portfolio.ticketplay: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+    org.flywaydb: DEBUG
+    sun.rmi: WARN
+    javax.management.remote.rmi: WARN

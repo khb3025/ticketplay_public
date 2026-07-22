@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>좌석 선택 - TicketPlay</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/seat.css}">
+    <script th:src="@{/webjars/jquery/3.7.1/jquery.min.js}"></script>
+</head>
+<body>
+    <!-- 헤더 -->
+    <header>
+        <div class="header-container">
+            <div style="display: flex; align-items: center;">
+                <a th:href="@{/}" class="logo">TICKETPLAY</a>
+            </div>
+            <div class="booking-timer">
+                <span class="timer-label">⏰ 남은 시간</span>
+                <span class="timer-value" id="timer">-</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 -->
+    <div class="container">
+        <div class="seat-layout">
+            <!-- 좌석맵 영역 -->
+            <div class="seat-map-container">
+                <div class="seat-map-header">
+                    <h2>좌석 선택</h2>
+                    <div class="zoom-controls">
+                        <button onclick="zoomOut()">-</button>
+                        <span id="zoomLevel">100%</span>
+                        <button onclick="zoomIn()">+</button>
+                    </div>
+                </div>
+
+                <!-- 무대 -->
+                <div class="stage">STAGE</div>
+
+                <!-- 좌석 맵 -->
+                <div class="seat-map-wrapper" id="seatMapWrapper">
+                    <div class="seat-map" id="seatMap">
+                        <div class="section-label">VIP석</div>
+                        <div class="seat-section vip-section" id="vipSection"></div>
+                        <div class="section-label">R석</div>
+                        <div class="seat-section r-section" id="rSection"></div>
+                        <div class="section-label">S석</div>
+                        <div class="seat-section s-section" id="sSection"></div>
+                    </div>
+                </div>
+
+                <!-- 범례 -->
+                <div class="seat-legend">
+                    <div class="legend-item">
+                        <div class="legend-box available"></div>
+                        <span>선택가능</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-box selected"></div>
+                        <span>선택</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-box taken"></div>
+                        <span>선택중</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-box reserved"></div>
+                        <span>예매완료</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 예매 정보 사이드바 -->
+            <div class="booking-sidebar">
+                <div class="sidebar-header">
+                    <h3>예매 정보</h3>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="performance-summary">
+                        <div class="perf-poster">
+                            <!--
+                            <img src="https://via.placeholder.com/100x140/E11D48/FFFFFF?text=Poster" alt="포스터">
+                            -->
+                            <div class="grid">
+                                <div class="card">
+                                    <div class="card-image"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="perf-details">
+                            <div class="perf-title">미스터트롯3 전국투어</div>
+                            <div class="perf-info"></div>
+                            <div class="perf-info"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h4>선택한 좌석 <span id="seatCount">(0/4)</span></h4>
+                    <div class="selected-seat-list" id="selectedseatList">
+                        <div class="empty-state">좌석을 선택해주세요<br>(최대 4석)</div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="price-breakdown">
+                        <div class="price-row">
+                            <span>티켓 금액</span>
+                            <span id="ticketPrice">0원</span>
+                        </div>
+                        <div class="price-row">
+                            <span>예매 수수료</span>
+                            <span id="bookingFee">0원</span>
+                        </div>
+                        <div class="price-row total">
+                            <span>총 결제금액</span>
+                            <span id="totalPrice">0원</span>
+                        </div>
+                    </div>
+                </div>
+                <!--
+                <div class="discount-banner">
+                    💳 신한카드 20% 할인
+                </div>
+                -->
+                <button class="btn btn-primary btn-large" id="bookingBtn" onclick="goToPayment()" disabled>
+                    결제하기
+                </button>
+
+                <div class="sidebar-notice">
+                    <div class="notice-title">⚠️ 유의사항</div>
+                    <ul>
+                        <li>좌석 선택 후 10분 내 결제하지 않으면 자동 취소됩니다</li>
+                        <li>한 번에 최대 4석까지 선택 가능합니다</li>
+                        <li>선택한 좌석은 타인이 볼 수 없습니다</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+<script th:inline="javascript">
+    const workId     = /*[[${workId}]]*/ undefined;
+    const scheduleId = /*[[${scheduleId}]]*/ undefined;
+
+    // ── 좌석 데이터 ──────────────────────────────────────────────────
+    const seatConfig = {
+        vip: { rows: 3,  cols: 12, price: 143000, prefix: 'V' },
+        r:   { rows: 5,  cols: 14, price: 121000, prefix: 'R' },
+        s:   { rows: 7,  cols: 16, price:  99000, prefix: 'S' }
+    };
+
+    let workScheduleData = undefined;
+    let selectedSeat  = [];
+    let timerSeconds  = 0;
+    let zoomLevel     = 100;
+    let goingToPayment = false; // 결제 페이지 이동 시 beforeunload 이탈 처리 생략
+
+    // ── 초기화 ───────────────────────────────────────────────────────
+    $(document).ready(function () {
+        getWorkScheduleData();
+        createSeat('vip', seatConfig.vip);
+        createSeat('r',   seatConfig.r);
+        createSeat('s',   seatConfig.s);
+        initTimer();
+        loadSoldSeats();            // 결제 완료 좌석 reserved 표시 (DB)
+        forwardHtmlObstruct();      // 앞으로 가기 방지
+        releaseMySeats();           // 내가 이미 선점한 좌석 해제(Payments.html에서 뒤로가기 시 처리)
+        loadClaimedSeats();         // 진입 시 선점 현황 1회 조회
+        startClaimedSeatsPolling(); // 이후 5초마다 갱신
+    });
+
+    // ── Work-Schedule 정보 ────────────────────────────────────────────────────
+    function getWorkScheduleData() {
+        $.ajax({
+            url : "/api/work/"+ workId + "/schedule/" + scheduleId,
+            type: "GET",
+            async: false,
+            success: function(data) {
+                workScheduleData = data;
+                console.log("data >>>", data)
+                let posterEl = document.querySelector(".grid .card .card-image");
+                // 예매 정보 UI 업데이트
+                posterEl.textContent = data.data.workName;
+                let titleEl = document.querySelector(".performance-summary .perf-details .perf-title");
+                titleEl.textContent = data.data.workName;
+                let placeEl = document.querySelectorAll(".performance-summary .perf-details .perf-info")[0];
+                let datetimeEl = document.querySelectorAll(".performance-summary .perf-details .perf-info")[1];
+                placeEl.textContent = data.data.place
+                let startTime = data.data.schedules[0].startTime;
+                let dt = new Date(startTime);
+                let days = ['일', '월', '화', '수', '목', '금', '토'];
+                let date = startTime.split('T')[0].replace(/-/g, '.');
+                let day = days[dt.getDay()];
+                let time =startTime.split('T')[1].slice(0, 5);
+                console.log("date >>>", days);
+                console.log("day >>>", day);
+                console.log("time >>>", time);
+
+                datetimeEl.textContent = date + " " + day + " " + time;
+            },
+            error: function(xhr, status, error) {
+                console.error("Work-Schedule 데이터를 가져오는 중 오류 발생:", error);
+            }
+        });
+    }
+
+    // ── 좌석 생성 ────────────────────────────────────────────────────
+    function createSeat(sectionId, config) {
+        const container = document.getElementById(sectionId + 'Section');
+        const rowLabels = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+        for (let row = 0; row < config.rows; row++) {
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'seat-row';
+
+            const label = document.createElement('div');
+            label.className = 'row-label';
+            label.textContent = config.prefix + rowLabels[row];
+            rowDiv.appendChild(label);
+
+            for (let col = 1; col <= config.cols; col++) {
+                const seatEl   = document.createElement('div');
+                const seatId   = `${config.prefix}${rowLabels[row]}${col}`;
+                // const reserved = Math.random() < 0.3;
+                // seatEl.className = 'seat' + (reserved ? ' reserved' : ' available');
+                seatEl.className      = 'seat available';
+                seatEl.dataset.seatId = seatId;
+                // seatEl.dataset.price  = config.price;
+                seatEl.dataset.price  = workScheduleData.data.price;
+                seatEl.dataset.grade  = sectionId.toUpperCase();
+                seatEl.textContent    = col;
+
+                // if (!reserved) {
+                //     seatEl.onclick = () => toggleSeat(seatEl);
+                // }
+                seatEl.onclick = () => toggleSeat(seatEl);
+                rowDiv.appendChild(seatEl);
+            }
+            container.appendChild(rowDiv);
+        }
+    }
+
+    // ── Timer 초기화 정보 ────────────────────────────────────────────────────
+    function initTimer() {
+        $.ajax({
+            url: "/api/reservation/" + workId + "/" + scheduleId + "/ttl",
+            type: "GET",
+            async: false,
+            success: function(res) {
+                console.log("res >>>", res);
+                timerSeconds = res.data > 0 ? res.data : 0;
+                startTimer();
+            },
+            error: function() {
+                alert("사용자의 TTL 이 조회되지 않습니다.");
+            }
+        });
+    }
+
+    // ── 결제 완료 좌석 reserved 표시 (DB 조회) ──────────────────────
+    function loadSoldSeats() {
+        $.ajax({
+            url    : `/api/seat/${scheduleId}/sold`,
+            type   : 'GET',
+            async  : false,
+            success: function(res) {
+                (res.data || []).forEach(seatId => {
+                    const el = document.querySelector(`[data-seat-id="${seatId}"]`);
+                    if (el) {
+                        el.className = 'seat reserved';
+                        el.onclick   = null;
+                    }
+                });
+            }
+        });
+    }
+
+    // ── 내 선점 좌석 해제 (payment→ 뒤로가기 시 selectedSeat 재구성) ──
+    function releaseMySeats() {
+        $.ajax({
+            url    : `/api/seat/${scheduleId}/my-seats`,
+            type   : 'DELETE',
+            async  : false,
+            success: function(res) {
+                const mySeatIds = res.data || [];
+                mySeatIds.forEach(seatId => {
+                    const el = document.querySelector(`[data-seat-id="${seatId}"]`);
+                    if (!el) return;
+                    el.classList.replace('selected', 'available');
+                });
+                selectedSeat = [];
+                updateBookingInfo();
+            }
+        });
+    }
+
+    function forwardHtmlObstruct() {
+        // 앞으로 가기 방지
+        history.pushState(null, null, location.href);
+        window.addEventListener('popstate', function() {
+            history.pushState(null, null, location.href);
+        });
+    }
+
+
+    // ── 선점 현황 조회 ───────────────────────────────────────────────
+    function loadClaimedSeats() {
+        $.ajax({
+            url    : `/api/seat/${scheduleId}/claimed`,
+            type   : 'GET',
+            success: function(res) {
+                const claimedIds = res.data || [];
+                // 전체 좌석 초기화 (taken → available)
+                document.querySelectorAll('.seat.taken').forEach(el => {
+                    el.classList.replace('taken', 'available');
+                });
+                // 선점된 좌석 taken 표시
+                claimedIds.forEach(seatId => {
+                    const el = document.querySelector(`[data-seat-id="${seatId}"]`);
+                    if (el && !el.classList.contains('selected') &&
+                        !el.classList.contains('reserved')) {
+                        el.classList.replace('available', 'taken');
+                    }
+                });
+            }
+        });
+    }
+
+    function startClaimedSeatsPolling() {
+        setInterval(loadClaimedSeats, 5000);
+    }
+
+
+    // ── 좌석 선택/해제 (UI만 업데이트, 선점은 결제하기 버튼에서) ──────
+    function toggleSeat(seatEl) {
+        const seatId = seatEl.dataset.seatId;
+        const price  = parseInt(seatEl.dataset.price);
+        const grade  = seatEl.dataset.grade;
+
+        if (seatEl.classList.contains('reserved') ||
+            seatEl.classList.contains('taken')) return;
+
+        if (seatEl.classList.contains('selected')) {
+            seatEl.classList.replace('selected', 'available');
+            selectedSeat = selectedSeat.filter(s => s.id !== seatId);
+        } else {
+            if (selectedSeat.length >= 4) {
+                alert('최대 4석까지만 선택 가능합니다.');
+                return;
+            }
+            seatEl.classList.replace('available', 'selected');
+            selectedSeat.push({ id: seatId, price, grade });
+        }
+        updateBookingInfo();
+    }
+
+    // ── 예매 정보 갱신 ───────────────────────────────────────────────
+    function updateBookingInfo() {
+        const count       = selectedSeat.length;
+        const ticketTotal = selectedSeat.reduce((sum, s) => sum + s.price, 0);
+        const fee         = count * 2000;
+        const total       = ticketTotal + fee;
+
+        document.getElementById('seatCount').textContent = `(${count}/4)`;
+
+        const list = document.getElementById('selectedseatList');
+        list.innerHTML = count === 0
+            ? '<div class="empty-state">좌석을 선택해주세요<br>(최대 4석)</div>'
+            : selectedSeat.map(s => `
+                    <div class="selected-seat-item">
+                        <span class="seat-id">${s.id}</span>
+                        <span class="seat-grade">${s.grade}석</span>
+                        <span class="seat-price">${s.price.toLocaleString()}원</span>
+                        <button class="remove-btn" onclick="removeSeat('${s.id}')">×</button>
+                    </div>`).join('');
+
+        document.getElementById('ticketPrice').textContent = ticketTotal.toLocaleString() + '원';
+        document.getElementById('bookingFee').textContent  = fee.toLocaleString() + '원';
+        document.getElementById('totalPrice').textContent  = total.toLocaleString() + '원';
+
+        const btn = document.getElementById('bookingBtn');
+        btn.disabled    = count === 0;
+        btn.textContent = count > 0 ? `${total.toLocaleString()}원 결제하기` : '결제하기';
+    }
+
+    function removeSeat(seatId) {
+        const el = document.querySelector(`[data-seat-id="${seatId}"]`);
+        if (el) toggleSeat(el);
+    }
+
+    // ── 타이머 (5분) ─────────────────────────────────────────────────
+    function startTimer() {
+        const timerEl = document.getElementById('timer');
+
+        const interval = setInterval(() => {
+            if (timerSeconds <= 0) {
+                clearInterval(interval);
+                // 타이머 만료 → 활성 슬롯 반납 후 상세 페이지로 이동
+                releaseSlot();
+                alert('예매 시간이 만료되었습니다.');
+                // location.href = '/';
+                return;
+            }
+
+            timerSeconds--;
+            const m = Math.floor(timerSeconds / 60);
+            const s = timerSeconds % 60;
+            timerEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+            if (timerSeconds <= 60) {
+                timerEl.style.color = '#ff4757';
+            }
+        }, 1000);
+    }
+
+    // ── 활성 슬롯 반납 (동기 AJAX) ───────────────────────────────────
+    function releaseActiveSlot(callback) {
+        $.ajax({
+            url     : '/api/reservation/' + workId + '/' + scheduleId + '/active',
+            type    : 'DELETE',
+            complete: function () {
+                if (callback) callback();
+            }
+        });
+    }
+
+    // ── 결제 페이지로 이동 (선점 후 이동) ───────────────────────────
+    function goToPayment() {
+        if (selectedSeat.length === 0) {
+            alert('좌석을 선택해주세요.');
+            return;
+        }
+
+        const btn = document.getElementById('bookingBtn');
+        btn.disabled = true;
+        btn.textContent = '좌석 확인 중...';
+
+        // 선택한 좌석 전체 선점 시도
+        console.log("selectedSeat 정보 >>>", selectedSeat)
+        const claimRequests = selectedSeat.map(seat =>
+            $.ajax({ url: `/api/seat/${scheduleId}/${seat.id}/claim`, type: 'POST' })
+        );
+        console.log("claimRequests 정보 >>>", claimRequests)
+
+        $.when(...claimRequests)
+            .then(function(...responses) {
+                // $.when: 1개면 (data, status, xhr), 여러개면 ([data,..], [data,..])
+                const results = selectedSeat.length === 1
+                    ? [responses[0]]
+                    : responses.map(r => r[0]);
+
+                const taken = results.find(res => res.data === 'TAKEN');
+                if (taken) {
+                    // 선점 실패한 좌석이 있으면 전체 선점 해제 후 UI 업데이트
+                    releaseAllClaims();
+                    alert('선택한 좌석 중 이미 다른 사용자가 선택한 좌석이 있습니다.\n좌석을 다시 선택해주세요.');
+                    loadClaimedSeats();
+                    updateBookingInfo();
+                    btn.disabled = false;
+                    btn.textContent = `${selectedSeat.reduce((s,x)=>s+x.price,0).toLocaleString()}원 결제하기`;
+                } else {
+                    // 전체 선점 성공 → 결제 페이지로 이동
+                    goingToPayment = true;
+                    localStorage.setItem('selectedSeat', JSON.stringify(selectedSeat));
+                    location.href = '/work/payment.do?workId=' + workId + '&scheduleId=' + scheduleId;
+                }
+            });
+    }
+
+    // 선점 실패 시 이미 선점한 좌석들 해제
+    function releaseAllClaims() {
+        selectedSeat.forEach(seat => {
+            $.ajax({ url: `/api/seat/${scheduleId}/${seat.id}/claim`, type: 'DELETE' });
+        });
+        selectedSeat.forEach(seat => {
+            const el = document.querySelector(`[data-seat-id="${seat.id}"]`);
+            if (el) el.classList.replace('selected', 'available');
+        });
+        selectedSeat = [];
+    }
+
+
+    // ── 줌 기능 ──────────────────────────────────────────────────────
+    function zoomIn()  { if (zoomLevel < 150) { zoomLevel += 10; updateZoom(); } }
+    function zoomOut() { if (zoomLevel > 70)  { zoomLevel -= 10; updateZoom(); } }
+    function updateZoom() {
+        document.getElementById('seatMap').style.transform = `scale(${zoomLevel / 100})`;
+        document.getElementById('zoomLevel').textContent   = zoomLevel + '%';
+    }
+
+    // ── 타이머 만료 시 활성 슬롯 반납 ───────────────────────────────
+    // beforeunload에서 leaveActive를 호출하면 새로고침 시에도 슬롯이 삭제되므로
+    // 슬롯 반납은 타이머 만료 or 명시적 이탈(뒤로가기 버튼)에서만 처리한다.
+    // 진짜 이탈 시에는 Redis TTL(5분)이 자동으로 슬롯을 반납한다.
+    function releaseSlot() {
+        fetch('/api/reservation/' + workId + '/' + scheduleId + '/active', {
+            method     : 'DELETE',
+            keepalive  : true,
+            credentials: 'include'
+        });
+    }
+</script>
+</html>

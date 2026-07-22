@@ -1,0 +1,260 @@
+version: '3.8'
+
+networks:
+  ticketplay-redis-net:
+    name: redis-net
+    driver: bridge
+
+services:
+
+  # -----------------------------------------------
+  # ticketPlayProd
+  # -----------------------------------------------
+  ticketPlayProd:
+    image: mariadb:latest
+    container_name: ticketPlayProd
+    ports:
+      - "3307:3306"
+    networks:
+      - ticketplay-redis-net
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD가 .env에 설정되어야 합니다}
+      MYSQL_DATABASE: ticketPlay
+      MYSQL_USER: ${DB_USERNAME:?DB_USERNAME가 .env에 설정되어야 합니다}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD가 .env에 설정되어야 합니다}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s      # 10초마다 체크
+      timeout: 5s        # 5초 안에 응답 없으면 실패
+      retries: 5         # 5번 실패하면 unhealthy
+      start_period: 30s  # 시작 후 30초는 실패해도 카운트 안 함
+
+  # -----------------------------------------------
+  # Master
+  # -----------------------------------------------
+  ticketPlayRedis:
+    image: redis:latest
+    container_name: ticketPlayRedis
+    ports:
+      - "6379:6379"
+    networks:
+      - ticketplay-redis-net
+    command: redis-server --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD가 .env에 설정되어야 합니다}
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # -----------------------------------------------
+  # Slave 1
+  # -----------------------------------------------
+  ticketPlayRedisSlave1:
+    image: redis:latest
+    container_name: ticketPlayRedisSlave1
+    ports:
+      - "6380:6379"
+    networks:
+      - ticketplay-redis-net
+    command: >
+      redis-server
+      --replicaof ticketPlayRedis 6379
+      --masterauth ${REDIS_PASSWORD}
+      --requirepass ${REDIS_PASSWORD}
+    depends_on:
+      ticketPlayRedis:
+        condition: service_healthy
+
+  # -----------------------------------------------
+  # Slave 2
+  # -----------------------------------------------
+  ticketPlayRedisSlave2:
+    image: redis:latest
+    container_name: ticketPlayRedisSlave2
+    ports:
+      - "6381:6379"
+    networks:
+      - ticketplay-redis-net
+    command: >
+      redis-server
+      --replicaof ticketPlayRedis 6379
+      --masterauth ${REDIS_PASSWORD}
+      --requirepass ${REDIS_PASSWORD}
+    depends_on:
+      ticketPlayRedis:
+        condition: service_healthy
+
+  # -----------------------------------------------
+  # Sentinel 1, 2, 3
+  # Sentinel은 실행 중 sentinel.conf를 직접 수정하므로
+  # 원본을 read-only로 마운트 후 /data/에 복사하여 사용.
+  # -----------------------------------------------
+  redis-sentinel-1:
+    image: redis:latest
+    container_name: redis-sentinel-1
+    ports:
+      - "26379:26379"
+    networks:
+      - ticketplay-redis-net
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD가 .env에 설정되어야 합니다}
+    volumes:
+      - ./src/main/resources/sentinel.conf:/tmp/sentinel.conf:ro
+    entrypoint: ["sh", "-c", "sed \"s/__REDIS_PASSWORD__/$$REDIS_PASSWORD/\" /tmp/sentinel.conf > /data/sentinel.conf && redis-sentinel /data/sentinel.conf"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "-p", "26379", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    depends_on:
+      ticketPlayRedis:
+        condition: service_healthy
+
+  redis-sentinel-2:
+    image: redis:latest
+    container_name: redis-sentinel-2
+    ports:
+      - "26380:26379"
+    networks:
+      - ticketplay-redis-net
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD가 .env에 설정되어야 합니다}
+    volumes:
+      - ./src/main/resources/sentinel.conf:/tmp/sentinel.conf:ro
+    entrypoint: ["sh", "-c", "sed \"s/__REDIS_PASSWORD__/$$REDIS_PASSWORD/\" /tmp/sentinel.conf > /data/sentinel.conf && redis-sentinel /data/sentinel.conf"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "-p", "26379", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    depends_on:
+      ticketPlayRedis:
+        condition: service_healthy
+
+  redis-sentinel-3:
+    image: redis:latest
+    container_name: redis-sentinel-3
+    ports:
+      - "26381:26379"
+    networks:
+      - ticketplay-redis-net
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD가 .env에 설정되어야 합니다}
+    volumes:
+      - ./src/main/resources/sentinel.conf:/tmp/sentinel.conf:ro
+    entrypoint: ["sh", "-c", "sed \"s/__REDIS_PASSWORD__/$$REDIS_PASSWORD/\" /tmp/sentinel.conf > /data/sentinel.conf && redis-sentinel /data/sentinel.conf"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "-p", "26379", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    depends_on:
+      ticketPlayRedis:
+        condition: service_healthy
+
+  # -----------------------------------------------
+  # Application
+  # (Dockerfile이 프로젝트 루트에 있어야 함)
+  # 실행 전: ./gradlew build -x test
+  # -----------------------------------------------
+  ticketplay-app:
+    build: .
+    container_name: ticketplay-app
+    ports:
+      - "8080:8080"
+    networks:
+      - ticketplay-redis-net
+    env_file:
+      - .env
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:p6spy:mariadb://ticketPlayProd:3306/ticketPlay
+      SPRING_DATA_REDIS_SENTINEL_NODES: redis-sentinel-1:26379,redis-sentinel-2:26379,redis-sentinel-3:26379
+    depends_on:
+      ticketPlayProd:
+        condition: service_healthy
+      redis-sentinel-1:
+        condition: service_healthy
+      redis-sentinel-2:
+        condition: service_healthy
+      redis-sentinel-3:
+        condition: service_healthy
+
+  # -----------------------------------------------
+  # mysqld-exporter (MariaDB 지표 -> Prometheus)
+  # -----------------------------------------------
+  mysqld-exporter:
+    image: prom/mysqld-exporter:latest
+    container_name: mysqld-exporter
+    networks:
+      - ticketplay-redis-net
+    environment:
+      DATA_SOURCE_NAME: "root:${DB_PASSWORD:?DB_PASSWORD가 .env에 설정되어야 합니다}@tcp(ticketPlayProd:3306)/"
+    ports:
+      - "9104:9104"
+    depends_on:
+      ticketPlayProd:
+        condition: service_healthy
+
+  # -----------------------------------------------
+  # redis-exporter (Redis 지표 -> Prometheus, master 노드 기준)
+  # -----------------------------------------------
+  redis-exporter:
+    image: oliver006/redis_exporter:latest
+    container_name: redis-exporter
+    networks:
+      - ticketplay-redis-net
+    environment:
+      REDIS_ADDR: "redis://ticketPlayRedis:6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD가 .env에 설정되어야 합니다}
+    ports:
+      - "9121:9121"
+    depends_on:
+      ticketPlayRedis:
+        condition: service_healthy
+
+  # -----------------------------------------------
+  # Prometheus (지표 수집/저장)
+  # k6 --out experimental-prometheus-rw 로 직접 push하는 지표도 받을 수 있도록
+  # remote-write-receiver를 활성화한다.
+  # -----------------------------------------------
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    networks:
+      - ticketplay-redis-net
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.enable-remote-write-receiver'
+    depends_on:
+      - ticketplay-app
+      - mysqld-exporter
+      - redis-exporter
+
+  # -----------------------------------------------
+  # Grafana (시각화)
+  # -----------------------------------------------
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    networks:
+      - ticketplay-redis-net
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-data:/var/lib/grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD가 .env에 설정되어야 합니다}
+    depends_on:
+      - prometheus
+
+volumes:
+  prometheus-data:
+  grafana-data:

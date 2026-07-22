@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{common/base}">
+    <head>
+        <link rel="stylesheet" th:href="@{/css/common.css}">
+        <title>TicketPlay - 메인</title>
+    </head>
+    <body>
+        <div layout:fragment="content">
+            <!-- 메인 컨텐츠 -->
+            <div class="container">
+                <!-- 브레드크럼 -->
+                <div class="breadcrumb">
+                    <a href="index.html">홈</a>
+                    <span>></span>
+                    <a href="index.html#concert">콘서트</a>
+                    <span>></span>
+                    <span th:text="${work.workName}">미스터트롯3 전국투어</span>
+                </div>
+
+                <!-- 상세 정보 -->
+                <div class="detail-container">
+                    <!-- 왼쪽: 포스터 -->
+                    <div class="detail-left">
+                        <div class="detail-poster">
+                            <div class="grid">
+                                <div class="card">
+                                    <div class="card-image concert1" th:text="${work.workName}"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 공유/좋아요 -->
+                        <div class="detail-actions">
+                            <button class="action-btn">
+                                <span>❤️</span>
+                                <span>관심공연 등록</span>
+                            </button>
+                            <button class="action-btn">
+                                <span>🔗</span>
+                                <span>공유하기</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 오른쪽: 상세 정보 -->
+                    <div class="detail-right">
+                        <input type="hidden" id="workId" th:value="${work.workId}">
+                        <div class="detail-badge">콘서트</div>
+                        <h1 class="detail-title" th:text="${work.workName}"></h1>
+
+                        <div class="detail-rating">
+                            <div class="stars">
+                                <span class="star filled">★</span>
+                                <span class="star filled">★</span>
+                                <span class="star filled">★</span>
+                                <span class="star filled">★</span>
+                                <span class="star half">★</span>
+                            </div>
+                            <span class="rating-score" th:text="${work.rating}">4.9</span>
+                            <span class="rating-count">(1,234명 평가)</span>
+                        </div>
+
+                        <!-- 공연 정보 -->
+                        <div class="info-box">
+                            <div class="info-row">
+                                <span class="info-label">📅 공연기간</span>
+                                <span class="info-value">
+                                    <th:block th:each="schedule, idx : ${work.schedules}">
+                                        <span th:text="${#temporals.format(schedule.startTime, 'yyyy.MM.dd(E) HH:mm')} +
+                                                       ' ~ ' + ${#temporals.format(schedule.endTime, 'yyyy.MM.dd(E) HH:mm')}"></span>
+                                        <br th:if="${!idx.last}">
+                                    </th:block>
+                                </span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">📍 공연장소</span>
+                                <span class="info-value" th:text="${work.place}">올림픽공원 체조경기장</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">🎫 관람연령</span>
+                                <span class="info-value" th:text="${work.ageLimit + '세 이상 관람가'}">8세 이상 관람가</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">💰 가격</span>
+                                <span class="info-value price-highlight"  th:text="${#numbers.formatInteger(work.price, 0, 'COMMA') + ' 원'}">
+                                    <!-- VIP석 143,000원 / R석 121,000원 / S석 99,000원 -->
+
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- 예매 안내 -->
+                        <div class="booking-notice">
+                            <h3>📢 예매 안내</h3>
+                            <ul>
+                                <li>티켓 1인 4매 한정</li>
+                                <li>취소 가능 기한: 공연일 전날까지</li>
+                            </ul>
+                        </div>
+
+                        <!-- 할인 정보 -->
+                        <div class="discount-info">
+                            <h4>💳 할인 정보</h4>
+                            <div class="discount-item">
+                                <span class="discount-badge">카드할인</span>
+                                <span>신한카드 20% 할인 (최대 10,000원)</span>
+                            </div>
+                            <div class="discount-item">
+                                <span class="discount-badge">조기예매</span>
+                                <span>1차 예매 시 10% 추가 할인</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 날짜 및 회차 선택 섹션 -->
+                <div class="booking-section">
+                    <h2 class="booking-section-title">📅 날짜 및 회차 선택</h2>
+
+                    <div class="booking-grid">
+                        <!-- 날짜 선택 -->
+                        <div class="booking-card">
+                            <h3 class="booking-card-title">1. 날짜 선택</h3>
+                            <input type="date" id="dateInput" class="date-picker">
+                            <div class="date-info" id="dateInfo" th:placeholder="연도-월-일">날짜를 선택해주세요</div>
+                        </div>
+
+                        <!-- 회차 선택 -->
+                        <div class="booking-card">
+                            <h3 class="booking-card-title">2. 회차 선택</h3>
+                            <div id="scheduleList" class="session-list">
+                                <div class="session-placeholder">먼저 날짜를 선택해주세요</div>
+                                <div class="session-item" style="display: none;">
+                                    <div class="session-time"></div>
+                                    <div class="session-info">
+                                        <div class="session-title">${session.title}</div>
+                                        <div class="session-seat">잔여 <span class="seat-available">석</span></div>
+                                    </div>
+                                    <div class="session-select">
+                                        <span class="select-radio" id="radio-"></span>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 예매하기 버튼 -->
+                    <div class="booking-button-wrapper">
+                        <button id="bookingBtn" class="btn btn-primary btn-booking" disabled onclick="goToWaiting()">
+                            예매하기
+                        </button>
+                        <p class="booking-notice-text">* 예매하기를 누르면 대기열로 이동합니다</p>
+                    </div>
+                </div>
+
+                <!-- 탭 메뉴 -->
+                <div class="detail-tabs">
+                    <button class="tab-btn active" onclick="showTab('info')">상세정보</button>
+                    <button class="tab-btn" onclick="showTab('review')">관람후기</button>
+                    <button class="tab-btn" onclick="showTab('expect')">기대평</button>
+                    <button class="tab-btn" onclick="showTab('notice')">공지사항</button>
+                </div>
+
+                <!-- 탭 컨텐츠 -->
+                <div class="tab-content">
+                    <div id="infoTab" class="tab-pane active">
+                        <div class="content-section">
+                            <h2>공연 소개</h2>
+                            <p style="line-height: 2; color: #666;">
+                                대한민국 최고의 트롯 축제! 미스터트롯3의 감동을 전국 투어로 만나보세요.<br>
+                                TOP7 출연진의 열정적인 무대와 함께하는 특별한 시간이 될 것입니다.<br><br>
+
+                                이번 전국투어에서는 미스터트롯3 본선 무대에서 선보였던 명곡들은 물론,<br>
+                                팬들을 위한 특별 무대까지 준비되어 있습니다.
+                            </p>
+
+                            <div style="margin-top: 40px;">
+                                <img src="https://via.placeholder.com/1000x600/E11D48/FFFFFF?text=공연+상세+이미지"
+                                     alt="공연 상세"
+                                     style="width: 100%; border-radius: 12px;">
+                            </div>
+                        </div>
+
+                        <div class="content-section">
+                            <h2>출연진</h2>
+                            <div class="cast-grid">
+                                <div class="cast-item">
+                                    <div class="cast-photo">출연진1</div>
+                                    <div class="cast-name">김OO</div>
+                                </div>
+                                <div class="cast-item">
+                                    <div class="cast-photo">출연진2</div>
+                                    <div class="cast-name">이OO</div>
+                                </div>
+                                <div class="cast-item">
+                                    <div class="cast-photo">출연진3</div>
+                                    <div class="cast-name">박OO</div>
+                                </div>
+                                <div class="cast-item">
+                                    <div class="cast-photo">출연진4</div>
+                                    <div class="cast-name">최OO</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="content-section">
+                            <h2>예매 유의사항</h2>
+                            <ul class="notice-list">
+                                <li>본 공연은 8세 이상 관람가입니다.</li>
+                                <li>공연 시작 후에는 입장이 제한될 수 있습니다.</li>
+                                <li>티켓 예매 후 취소는 공연일 전날까지 가능합니다.</li>
+                                <li>예매 수수료는 환불되지 않습니다.</li>
+                                <li>공연 당일 신분증을 지참해주세요.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div id="reviewTab" class="tab-pane">
+                        <div class="content-section">
+                            <h2>관람후기</h2>
+                            <p style="color: #999; text-align: center; padding: 60px 0;">
+                                아직 등록된 후기가 없습니다.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div id="expectTab" class="tab-pane">
+                        <div class="content-section">
+                            <h2>기대평</h2>
+                            <div class="review-list">
+                                <div class="review-item">
+                                    <div class="review-header">
+                                        <span class="review-author">홍길동</span>
+                                        <span class="review-date">2026.01.15</span>
+                                        <div class="review-rating">⭐⭐⭐⭐⭐</div>
+                                    </div>
+                                    <div class="review-content">
+                                        정말 기대됩니다! 미스터트롯3 방송 때부터 너무 재미있게 봤어요.
+                                    </div>
+                                </div>
+
+                                <div class="review-item">
+                                    <div class="review-header">
+                                        <span class="review-author">김철수</span>
+                                        <span class="review-date">2026.01.14</span>
+                                        <div class="review-rating">⭐⭐⭐⭐⭐</div>
+                                    </div>
+                                    <div class="review-content">
+                                        드디어 표 구했습니다! 현장에서 꼭 만나요~
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="noticeTab" class="tab-pane">
+                        <div class="content-section">
+                            <h2>공지사항</h2>
+                            <div class="notice-board">
+                                <div class="notice-item">
+                                    <span class="notice-badge important">중요</span>
+                                    <span class="notice-title">예매 일정 안내</span>
+                                    <span class="notice-date">2026.01.10</span>
+                                </div>
+                                <div class="notice-item">
+                                    <span class="notice-badge">일반</span>
+                                    <span class="notice-title">좌석 배치도 안내</span>
+                                    <span class="notice-date">2026.01.08</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script src="./js/common.js"></script>
+            <script th:inline="javascript">
+                let rating = /*[[${work.rating}]]*/ 0;
+                let schedules = /*[[${work.schedules}]]*/ [];
+                const scheduleDates = /*[[${work.schedules.![#temporals.format(startTime, 'yyyy-MM-dd')]}]]*/ [];
+                const scheduleDateTimes = /*[[${work.schedules.![#temporals.format(startTime, 'yyyy-MM-dd HH:mm')]}]]*/ [];
+
+                let selectedDate = null;
+                let selectedTime = null;
+                let selectedSession = null;
+                $(function () {
+                    renderRating();
+                    renderFlatpickr();
+                    // 날짜 선택 이벤트
+                    $(document).on("click", "#scheduleList .session-item", function (e) {
+                        $("#scheduleList .session-item").removeClass("selected");
+                        $("#scheduleList .session-item .select-radio").removeClass("selected")
+                        $(this).addClass("selected");
+                        $(this).find(".select-radio").addClass("selected");
+                        selectedTime = $(this).find(".session-time").text();
+                        enableReservationBtn();
+                    });
+
+
+                });
+
+                function renderRating() {
+                    let starCount = Math.floor(rating);
+                    let halfStarCnd = rating % 1;
+                    let halfStar = false
+                    let renderedStarCnt = 0;
+                    console.log("before starCount >>>",starCount);
+                    console.log("halfStarCnd >>>", halfStarCnd);
+                    if(halfStarCnd === 0 && halfStar < 0.25 ){
+                        halfStar = false;
+                    }else if( halfStarCnd >= 0.25 && halfStarCnd < 0.75){
+                        halfStar = true;
+                    }else if( halfStarCnd > 0.75 ){
+                        halfStar = false;
+                        starCount++;
+                    }
+                    console.log("after starCount >>>",starCount);
+                    console.log("halfStar >>>", halfStar);
+                    let $starNode = $(".stars");
+                    $starNode.empty();
+                    for(let i = 0; i < starCount; i++){
+                        let fillStar = $(`<span class="star filled">★</span>`);
+                        $starNode.append(fillStar);
+                    }
+                    if( halfStar ){
+                        let halfStar = $(`<span class="star half">★</span>`);
+                        $starNode.append(halfStar);
+                        renderedStarCnt = starCount + 1;
+                    }else{
+                        renderedStarCnt = starCount;
+                    }
+                    for(let i = renderedStarCnt; i < 5; i++){
+                        let emptyStar = $(`<span class="star">★</span>`);
+                        $starNode.append(emptyStar);
+                    }
+                }
+                function renderFlatpickr() {
+                    flatpickr("#dateInput", {
+                        dateFormat: "Y-m-d",
+                        altInput: true,
+                        altFormat: "Y년 m월 d일",
+                        altInputClass: "date-picker",
+                        // minDate: "today",
+                        enable: scheduleDates,
+                        onReady: function(selectedDates, dateStr, instance) {
+                            instance.altInput.placeholder = "연도-월-일";
+                        },
+                        onChange: function (selectedDates, dateStr, instance) {
+                            selectedDate = dateStr;
+                            const dateInfo = document.getElementById('dateInfo');
+                            dateInfo.textContent = formatDate(selectedDate) + ' 선택됨';
+                            dateInfo.style.color = '#ff4757';
+                            dateInfo.style.fontWeight = '600';
+
+                            showSchedules(selectedDate);
+                        }
+                    });
+                }
+
+                // 회차 목록 표시
+                function showSchedules(date) {
+                    console.log("select date >>>",date);
+                    console.log("scheduleDateTimes >>>",scheduleDateTimes);
+                    console.log("schedules >>>",schedules);
+
+                    const scheduleList = $('#scheduleList');
+                    const filterScheduleList = schedules.filter(schedule => schedule.startTime.includes(date));
+                    console.log("filterScheduleList >>>",filterScheduleList);
+                    if (filterScheduleList.length === 0) {
+                        scheduleList.append($('<div class="session-placeholder">해당 날짜에 공연이 없습니다</div>'));
+                        return;
+                    }
+
+                    let scheduleItem = $(".session-item");
+                    let $copyScheduleItem = scheduleItem.show().clone();
+                    scheduleList.empty();
+                    // scheduleItem.remove();
+                    filterScheduleList.forEach((schedule,idx) => {
+                        let time = schedule.startTime.split('T')[1].slice(0, 5);
+                        let $scheduleItem = $copyScheduleItem.clone();
+                        $scheduleItem.find(".session-time").text(time);
+                        $scheduleItem.find(".session-title").text((idx+1) + '회차');
+                        $scheduleItem.find(".seat-available").text("100석");
+                        $scheduleItem.find(".select-radio").attr('id', "radio-"+schedule.scheduleId).attr('data-scheduleId', schedule.scheduleId);
+                        scheduleList.append($scheduleItem);
+                    });
+                }
+
+                function enableReservationBtn() {
+                    if (!selectedDate || !selectedTime) {
+                        $("#bookingBtn").prop('disabled', true);
+                        $("#bookingBtn").text('예매하기');
+                        return;
+                    }
+                    $("#bookingBtn").prop('disabled', false);
+                    $("#bookingBtn").text(formatDate(selectedDate) + ' ' + selectedTime + ' 예매하기');
+                }
+
+                // 대기열로 이동
+                function goToWaiting() {
+                    let selectedWork = $("#workId").val();
+                    let selectedSchedule = $("#scheduleList").find(".session-item.selected .select-radio.selected").attr("data-scheduleId");
+
+                    console.log("goToWaiting selectedWork >>>",selectedWork);
+                    console.log("goToWaiting selectedSchedule >>>",selectedSchedule);
+
+                    if (!selectedDate || !selectedTime) {
+                        alert('날짜와 회차를 선택해주세요.');
+                        return;
+                    }
+
+                    // 대기열 페이지로 이동
+                    window.location.href = '/work/waiting.do?workId=' + selectedWork + '&scheduleId=' + selectedSchedule;
+                }
+
+                // 탭 전환
+                function showTab(tabName) {
+                    document.querySelectorAll('.tab-btn').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+
+                    document.querySelectorAll('.tab-pane').forEach(pane => {
+                        pane.classList.remove('active');
+                    });
+
+                    event.target.classList.add('active');
+                    document.getElementById(tabName + 'Tab').classList.add('active');
+                }
+
+                // 요일 구하기
+                function getDayOfWeek(dateStr) {
+                    const days = ['일', '월', '화', '수', '목', '금', '토'];
+                    const date = new Date(dateStr);
+                    return days[date.getDay()];
+                }
+
+                // 날짜 포맷팅
+                function formatDate(dateStr) {
+                    const date = new Date(dateStr);
+                    const month = date.getMonth() + 1;
+                    const day = date.getDate();
+                    const dayOfWeek = getDayOfWeek(dateStr);
+                    return `${month}월 ${day}일 (${dayOfWeek})`;
+                }
+
+            </script>
+
+
+        </div>
+    </body>
+</html>
