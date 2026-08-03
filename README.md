@@ -20,6 +20,18 @@ Prometheus/Grafana 모니터링까지 백엔드 실무에서 마주치는 문제
 또한 이 저장소는 `.env` 파일 없이는 실행되지 않도록 구성되어 있습니다. DB/Redis 비밀번호, 결제 API
 키 등은 코드에 포함되어 있지 않으며, 아래 실행 방법에 따라 직접 채워 넣어야 합니다.
 
+## 화면 미리보기 — 로그인부터 결제까지
+
+회원가입 → 로그인 → 공연 상세 → 대기열 등록 → 좌석 선점 → 결제까지, 실제 실행 화면으로
+전체 예매 플로우를 확인할 수 있습니다.
+
+| | |
+|---|---|
+| ![로그인](./docs/images/screens/01-login.jpg) **로그인** | ![메인 홈](./docs/images/screens/02-home.jpg) **메인 홈 (로그인 후)** |
+| ![공연 상세](./docs/images/screens/03-detail.jpg) **공연 상세** | ![대기열](./docs/images/screens/04-waiting-queue.jpg) **대기열 등록 · 실시간 폴링** |
+| ![좌석 선택](./docs/images/screens/05-seat-select.jpg) **좌석 선점** | ![예매 정보 확인](./docs/images/screens/06-order-summary.jpg) **예매 정보 확인** |
+| ![결제자 정보](./docs/images/screens/07-payment-info.jpg) **결제자 정보 입력** | ![결제수단 선택](./docs/images/screens/08-payment-method.jpg) **결제수단 선택 (토스페이먼츠 위젯 연동)** |
+
 ## 기술 스택
 
 - Backend: Spring Boot 4, Spring Security, Spring Data JPA, QueryDSL, Flyway
